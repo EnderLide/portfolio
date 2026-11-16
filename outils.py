@@ -21,6 +21,14 @@ MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin",
 # Écrites pour vous (modèles)
 # --------------------------------------------------------------------------
 def temps_de_lecture(texte, mots_par_minute=200):
+    """Nombre de minutes pour lire `texte`, arrondi au-dessus, au moins 1.
+
+    >>> temps_de_lecture("un deux trois")
+    1
+    >>> temps_de_lecture("mot " * 401)
+    3
+    """
+
     nb_mots = len(texte.split())
     return max(1, math.ceil(nb_mots / mots_par_minute))
 
@@ -59,7 +67,6 @@ def slugifier(titre):
                 resultat += "-"
 
     return resultat.strip("-")
-
 
 def email_valide(email):
     if email.count("@") != 1:
@@ -127,6 +134,44 @@ def formater_periode(debut, fin):
         date2 = m + " " + annee2
 
     return date1 + " – " + date2
+
+    """Vérifie le formulaire de contact ; renvoie un dict {champ: message}.
+
+    `formulaire` se comporte comme un dict (clés "nom", "email", "sujet",
+    "message") ; une clé peut manquer. Les espaces au début et à la fin des
+    valeurs ne comptent pas. Règles, et messages EXACTS attendus :
+
+      nom     obligatoire, 2 à 100 caractères
+              "Indiquez votre nom (2 à 100 caractères)."
+      email   doit être valide (email_valide)
+              "Adresse électronique invalide."
+      sujet   facultatif, 150 caractères au plus
+              "Le sujet ne doit pas dépasser 150 caractères."
+      message obligatoire, 10 à 2000 caractères
+              "Le message doit faire entre 10 et 2000 caractères."
+
+    Un dict VIDE signifie : tout est correct.
+    """
+    # À FAIRE (étape 1)
+    # Indice : valeur = formulaire.get("nom", "").strip()  puis un if par règle.
+    raise AFaire(1, "valider_contact")
+
+
+def formater_periode(debut, fin):
+    """Met en forme une période « AAAA-MM » → texte lisible.
+
+    >>> formater_periode("2023-09", "2025-06")
+    'sept. 2023 – juin 2025'
+    >>> formater_periode("2025-09", None)
+    "sept. 2025 – aujourd'hui"
+
+    Le tiret est le caractère « – » (tiret demi-cadratin), entouré
+    d'espaces. Utilisez la liste MOIS.
+    """
+    # À FAIRE (étape 1)
+    # Indice : "2023-09".split("-") donne ["2023", "09"] ; int("09") vaut 9 ; MOIS[8] est "sept.".
+    #          Écrivez une petite fonction locale qui formate UNE date, et appelez-la deux fois.
+    raise AFaire(1, "formater_periode")
 
 
 
