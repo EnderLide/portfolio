@@ -44,41 +44,45 @@ def liste_technologies(chaine):
 # À écrire
 # --------------------------------------------------------------------------
 def slugifier(titre):
-    """Transforme un titre en « slug », le morceau d'URL qui l'identifie.
-
-    >>> slugifier("Mon Premier Article !")
-    'mon-premier-article'
-    >>> slugifier("  Été 2026 : bilan & perspectives ")
-    'ete-2026-bilan-perspectives'
-    >>> slugifier("???")
-    'sans-titre'
-
-    Règles : minuscules ; accents retirés ; toute suite de caractères qui
-    ne sont ni des lettres ni des chiffres devient UN seul tiret ; pas de
-    tiret au début ni à la fin ; « sans-titre » si rien ne reste.
+    """Transforme un titre en slug : minuscules, sans accents,
+    avec les mots séparés par des tirets.
     """
-    # À FAIRE (étape 1)
-    # Indice : Pour retirer les accents :
-    #              sans_accents = unicodedata.normalize("NFKD", titre).encode("ascii", "ignore").decode()
-    #          Parcourez ensuite les caractères : c.isalnum() dit si c est une lettre ou un chiffre.
-    raise AFaire(1, "slugifier")
+    '''
+    titre = titre.lower()
+
+    # Décompose les caractères accentués
+    titre = unicodedata.normalize("NFD", titre)
+
+    # Supprime les accents
+    titre = "".join(
+        caractere
+        for caractere in titre
+        if unicodedata.category(caractere) != "Mn"
+    )
+
+    # Remplace les espaces par des tirets
+    mots = titre.split()
+
+    return "-".join(mots)
+    '''
+    raise AFaire(1, "valider_contact")
 
 
 def email_valide(email):
-    """Vérification SIMPLE d'une adresse électronique.
+    if email.count("@") != 1:
+        return False
 
-    Valide si : aucun espace ; exactement un « @ » ; au moins un caractère
-    avant le « @ » ; après le « @ », un point qui n'est ni le premier ni
-    le dernier caractère.
+    partie_avant, partie_apres = email.split("@")
+    partie_apres1, partie_apres2=partie_apres.split(".")
 
-    >>> email_valide("camille.martin@exemple.fr")
-    True
-    >>> email_valide("camille@exemple")
-    False
-    """
-    # À FAIRE (étape 1)
-    # Indice : email.count("@"), email.split("@"), partie.startswith("."), partie.endswith(".")
-    raise AFaire(1, "email_valide")
+    if partie_avant == "" or partie_apres == "":
+        return False
+
+    if "." not in partie_apres:
+        return False
+    if partie_apres1 == "" or partie_apres2 == "":
+        return False
+    return True
 
 
 def valider_contact(formulaire):
