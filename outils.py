@@ -93,19 +93,14 @@ def valider_contact(formulaire):
     email = (formulaire.get("email") or "").strip()
     sujet = (formulaire.get("sujet") or "").strip()
     message = (formulaire.get("message") or "").strip()
-
     if not 2 <= len(nom) <= 100:
         erreurs["nom"] = "Indiquez votre nom (2 à 100 caractères)."
-
     if not email_valide(email):
         erreurs["email"] = "Adresse électronique invalide."
-
     if len(sujet) > 150:
         erreurs["sujet"] = "Le sujet ne doit pas dépasser 150 caractères."
-
     if not 10 <= len(message) <= 2000:
         erreurs["message"] = "Le message doit faire entre 10 et 2000 caractères."
-
     return erreurs
 
 
@@ -135,64 +130,26 @@ def formater_periode(debut, fin):
 
     return date1 + " – " + date2
 
-    """Vérifie le formulaire de contact ; renvoie un dict {champ: message}.
-
-    `formulaire` se comporte comme un dict (clés "nom", "email", "sujet",
-    "message") ; une clé peut manquer. Les espaces au début et à la fin des
-    valeurs ne comptent pas. Règles, et messages EXACTS attendus :
-
-      nom     obligatoire, 2 à 100 caractères
-              "Indiquez votre nom (2 à 100 caractères)."
-      email   doit être valide (email_valide)
-              "Adresse électronique invalide."
-      sujet   facultatif, 150 caractères au plus
-              "Le sujet ne doit pas dépasser 150 caractères."
-      message obligatoire, 10 à 2000 caractères
-              "Le message doit faire entre 10 et 2000 caractères."
-
-    Un dict VIDE signifie : tout est correct.
-    """
-    # À FAIRE (étape 1)
-    # Indice : valeur = formulaire.get("nom", "").strip()  puis un if par règle.
-    raise AFaire(1, "valider_contact")
-
-
-def formater_periode(debut, fin):
-    """Met en forme une période « AAAA-MM » → texte lisible.
-
-    >>> formater_periode("2023-09", "2025-06")
-    'sept. 2023 – juin 2025'
-    >>> formater_periode("2025-09", None)
-    "sept. 2025 – aujourd'hui"
-
-    Le tiret est le caractère « – » (tiret demi-cadratin), entouré
-    d'espaces. Utilisez la liste MOIS.
-    """
-    # À FAIRE (étape 1)
-    # Indice : "2023-09".split("-") donne ["2023", "09"] ; int("09") vaut 9 ; MOIS[8] est "sept.".
-    #          Écrivez une petite fonction locale qui formate UNE date, et appelez-la deux fois.
-    raise AFaire(1, "formater_periode")
-
 
 
 def duree(debut, fin, aujourdhui):
-    """Durée d'une période, en texte : "8 mois", "1 an", "2 ans 3 mois".
+    if fin is None or fin == "":
+        fin = aujourdhui
 
-    `debut` et `fin` sont au format « AAAA-MM » ; `fin` vaut None pour une
-    période en cours, on prend alors `aujourdhui` (même format). Le mois de
-    début et le mois de fin comptent tous les deux :
+    annee1, mois1 = debut.split("-")
+    annee2, mois2 = fin.split("-")
 
-    >>> duree("2025-01", "2025-01", "2026-11")
-    '1 mois'
-    >>> duree("2024-09", "2025-08", "2026-11")
-    '1 an'
-    >>> duree("2023-09", None, "2026-11")
-    '3 ans 3 mois'
-    """
-    # À FAIRE (étape 1)
-    # Indice : Comptez tout en mois : (annee_fin - annee_debut) * 12 + (mois_fin - mois_debut) + 1,
-    #          puis // 12 et % 12. Attention au singulier « an » et à « mois » (invariable).
-    raise AFaire(1, "duree")
+    # Nombre total de mois, mois de début et de fin compris
+    total = (int(annee2) - int(annee1)) * 12 + (int(mois2) - int(mois1)) + 1
+
+    ans, mois = divmod(total, 12)
+
+    morceaux = []
+    if ans > 0:
+        morceaux.append(f"{ans} an" + ("s" if ans > 1 else ""))
+    if mois > 0:
+        morceaux.append(f"{mois} mois")
+    return " ".join(morceaux)
 
 
 def decouper_paragraphes(texte):
@@ -204,10 +161,21 @@ def decouper_paragraphes(texte):
     >>> decouper_paragraphes("Bonjour\\ntout le monde.\\n\\n\\nSecond.\\n")
     ['Bonjour tout le monde.', 'Second.']
     """
-    # À FAIRE (étape 1)
-    # Indice : Une ligne vide est une ligne dont line.strip() == "". Accumulez les lignes du
-    #          paragraphe courant dans une liste ; à chaque ligne vide, fermez le paragraphe.
-    raise AFaire(1, "decouper_paragraphes")
+    paragraphes = []
+    courant = []
+
+    for ligne in texte.splitlines():
+        if ligne.strip() == "":
+            if courant:
+                paragraphes.append(" ".join(courant))
+                courant = []
+        else:
+            courant.append(ligne.strip())
+
+    if courant:
+        paragraphes.append(" ".join(courant))
+
+    return paragraphes
 
 
 def extraire_resume(texte, longueur=160):
@@ -223,10 +191,22 @@ def extraire_resume(texte, longueur=160):
     >>> extraire_resume("un deux trois quatre", 12)
     'un deux…'
     """
-    # À FAIRE (étape 1)
-    # Indice : " ".join(texte.split()) normalise les espaces. Ajoutez ensuite les mots un à un
-    #          tant que la longueur reste <= longueur.
-    raise AFaire(1, "extraire_resume")
+    texte = " ".join(texte.split())
+
+    if len(texte) <= longueur:
+        return texte
+
+    resume = ""
+    for mot in texte.split():
+        if resume == "":
+            candidat = mot
+        else:
+            candidat = resume + " " + mot
+        if len(candidat) > longueur:
+            break
+        resume = candidat
+
+    return resume + "…"
 
 
 def paginer(nb_elements, page, par_page):
@@ -242,7 +222,17 @@ def paginer(nb_elements, page, par_page):
     >>> paginer(12, 2, 5)
     {'page': 2, 'nb_pages': 3, 'decalage': 5, 'precedente': 1, 'suivante': 3}
     """
-    # À FAIRE (étape 1)
-    # Indice : nb_pages = math.ceil(nb_elements / par_page), mais jamais moins de 1.
-    #          min() et max() ramènent la page dans l'intervalle.
-    raise AFaire(1, "paginer")
+    nb_pages = max(1, math.ceil(nb_elements / par_page))
+    page = max(1, min(page, nb_pages))
+    decalage = (page - 1) * par_page
+
+    precedente = page - 1 if page > 1 else None
+    suivante = page + 1 if page < nb_pages else None
+
+    return {
+        "page": page,
+        "nb_pages": nb_pages,
+        "decalage": decalage,
+        "precedente": precedente,
+        "suivante": suivante,
+    }
