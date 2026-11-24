@@ -66,3 +66,23 @@ CREATE TABLE admin (
     identifiant         TEXT NOT NULL,
     mot_de_passe_hash   TEXT NOT NULL
 );
+
+CREATE TABLE articles (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    titre      TEXT NOT NULL,
+    slug       TEXT NOT NULL UNIQUE,
+    contenu    TEXT NOT NULL,
+    publie     INTEGER NOT NULL DEFAULT 0,
+    cree_le    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M', 'now', 'localtime')),
+    modifie_le TEXT
+);
+
+CREATE TABLE messages (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom      TEXT NOT NULL,
+    email    TEXT NOT NULL,
+    sujet    TEXT,
+    contenu  TEXT NOT NULL,
+    recu_le  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M', 'now', 'localtime')),
+    lu       INTEGER NOT NULL DEFAULT 0
+);

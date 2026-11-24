@@ -25,7 +25,7 @@ from werkzeug.security import generate_password_hash
 
 from a_faire import AFaire
 from outils import liste_technologies, slugifier
-
+from outils import slugifier
 
 # --------------------------------------------------------------------------
 # Fourni : connexion, création des tables, commandes flask
@@ -113,151 +113,149 @@ def lire_profil():
 
 
 def lister_experiences(categorie):
-    """Les expériences de la catégorie "pro" ou "formation", les plus
-    récentes d'abord (tri sur la colonne debut, décroissant)."""
-    # À FAIRE (étape 2)
-    # Indice : Modèle : lire_profil(). Ici « WHERE categorie = ? ORDER BY ... DESC » et (categorie,).
-    raise AFaire(2, "lister_experiences")
+    return requete(
+        "SELECT * FROM experiences WHERE categorie = ? ORDER BY debut DESC, id DESC",
+        (categorie,),
+    )
 
 
 def competences_par_categorie():
-    """Les compétences regroupées par catégorie :
-
-        {"Langages": [{"nom": "Python", "niveau": 4}, ...], "Outils": [...]}
-
-    Les catégories dans l'ordre alphabétique ; dans chaque catégorie, le
-    niveau décroissant, puis le nom (ordre alphabétique) à niveau égal.
-    Chaque compétence ne contient que les clés "nom" et "niveau".
-    """
-    # À FAIRE (étape 2)
-    # Indice : Une seule requête, triée « ORDER BY categorie, niveau DESC, nom » ; puis une boucle
-    #          qui range chaque ligne dans le dict (créez la liste quand la catégorie est nouvelle).
-    raise AFaire(2, "competences_par_categorie")
+    groupes = {}
+    lignes = requete("SELECT * FROM competences ORDER BY categorie, id")
+    for c in lignes:
+        groupes.setdefault(c["categorie"], []).append(c)
+    return groupes
 
 
 # --------------------------------------------------------------------------
 # Projets
 # --------------------------------------------------------------------------
-def lister_projets(limite=None, techno=None):
-    """Les projets, les plus récents d'abord (colonne date décroissante,
-    puis id décroissant).
+def _decouper_technologies(texte):
+    return [t.strip() for t in (texte or "").split(",") if t.strip()]
 
-    Dans chaque dict, la clé "technologies" est remplacée par une LISTE
-    (utilisez liste_technologies).
-    Si `techno` est donnée, on ne garde que les projets qui l'utilisent,
-    sans tenir compte des majuscules ("flask" trouve "Flask").
-    Si `limite` est donnée, on renvoie au plus `limite` projets (APRÈS le
-    filtre).
-    """
-    # À FAIRE (étape 2)
-    # Indice : Le filtre et la limite se font en Python, après la requête :
-    #          t.lower() == techno.lower() ; puis projets[:limite].
-    raise AFaire(2, "lister_projets")
+
+def _preparer_projet(projet):
+    projet["technologies"] = _decouper_technologies(projet["technologies"])
+    return projet
+
+
+
+def lister_projets(limite=None, techno=None):
+    projets = [_preparer_projet(p) for p in
+               requete("SELECT * FROM projets ORDER BY date DESC, id DESC")]
+    if techno:
+        voulu = techno.strip().lower()
+        projets = [
+            p for p in projets
+            if voulu in [t.lower() for t in p["technologies"]]
+        ]
+    if limite is not None:
+        projets = projets[:limite]
+    return projets
 
 
 def projet_par_slug(slug):
-    """Le projet dont le slug est donné (technologies en liste), ou None."""
-    # À FAIRE (étape 2)
-    raise AFaire(2, "projet_par_slug")
+    projet = requete("SELECT * FROM projets WHERE slug = ?", (slug,), une=True)
+    return _preparer_projet(projet) if projet else None
 
 
 def toutes_technologies():
-    """Toutes les technologies citées par au moins un projet, sans doublon
-    (en ignorant les majuscules : on garde la première écriture rencontrée),
-    triées par ordre alphabétique sans tenir compte des majuscules."""
-    # À FAIRE (étape 2)
-    # Indice : Réutilisez lister_projets(). sorted(liste, key=str.lower) trie sans tenir compte des majuscules.
-    raise AFaire(2, "toutes_technologies")
+    vues = {}
+    for p in requete("SELECT technologies FROM projets"):
+        for t in _decouper_technologies(p["technologies"]):
+            vues.setdefault(t.lower(), t)
+    return sorted(vues.values(), key=str.lower)
 
 
 # --------------------------------------------------------------------------
 # Articles du blog
 # --------------------------------------------------------------------------
 def compter_articles(publies_seulement=True):
-    """Nombre d'articles (seulement les publiés, ou tous)."""
-    # À FAIRE (étape 2)
-    # Indice : « SELECT COUNT(*) AS n FROM articles » renvoie une ligne ; ajoutez « WHERE publie = 1 » si besoin.
-    raise AFaire(2, "compter_articles")
+    sql = "SELECT COUNT(*) AS n FROM articles"
+    if publies_seulement:
+        sql += " WHERE publie = 1"
+    return requete(sql, une=True)["n"]
 
 
-def lister_articles(publies_seulement=True, limite=None, decalage=0):
-    """Les articles, du plus récent au plus ancien (cree_le décroissant,
-    puis id décroissant). Avec `limite`, au plus `limite` articles à partir
-    du rang `decalage` (pour la pagination)."""
-    # À FAIRE (étape 2)
-    # Indice : SQL : « ... ORDER BY ... LIMIT ? OFFSET ? ». Construisez la requête morceau par morceau,
-    #          comme dans compter_articles, et la liste des paramètres en parallèle.
-    raise AFaire(2, "lister_articles")
+def lister_articles(limite=None, decalage=0, publies_seulement=True):
+    sql = "SELECT * FROM articles"
+    if publies_seulement:
+        sql += " WHERE publie = 1"
+    sql += " ORDER BY cree_le DESC, id DESC"
+    parametres = ()
+    if limite is not None:
+        sql += " LIMIT ? OFFSET ?"
+        parametres = (limite, decalage)
+    return requete(sql, parametres)
 
 
 def article_par_slug(slug, publies_seulement=True):
-    """L'article dont le slug est donné, ou None. Un brouillon n'est
-    renvoyé que si publies_seulement vaut False."""
-    # À FAIRE (étape 2)
-    raise AFaire(2, "article_par_slug")
+    sql = "SELECT * FROM articles WHERE slug = ?"
+    if publies_seulement:
+        sql += " AND publie = 1"
+    return requete(sql, (slug,), une=True)
 
 
 def article_par_id(id_article):
-    """L'article (publié ou non) dont l'id est donné, ou None."""
-    # À FAIRE (étape 2)
-    raise AFaire(2, "article_par_id")
+    return requete("SELECT * FROM articles WHERE id = ?", (id_article,), une=True)
 
 
-def slug_disponible(titre):
-    """Un slug pour `titre` qu'aucun article n'utilise encore :
-    slugifier(titre), sinon le même suivi de -2, puis -3, etc."""
-    # À FAIRE (étape 2)
-    # Indice : Une boucle while : tant qu'une ligne a ce slug, essayez le suivant.
-    raise AFaire(2, "slug_disponible")
+def slug_disponible(titre, id_article=None):
+    base = slugifier(titre) or "article"
+    slug = base
+    n = 2
+    while True:
+        existant = requete("SELECT id FROM articles WHERE slug = ?", (slug,), une=True)
+        if existant is None or existant["id"] == id_article:
+            return slug
+        slug = f"{base}-{n}"
+        n += 1
 
 
 def creer_article(titre, contenu, publie):
-    """Insère un article (cree_le = maintenant(), slug = slug_disponible)
-    et renvoie son id. `publie` est un booléen : stockez 1 ou 0."""
-    # À FAIRE (étape 2)
-    # Indice : executer(...) renvoie un curseur ; curseur.lastrowid est l'id créé.
-    raise AFaire(2, "creer_article")
+    slug = slug_disponible(titre)
+    curseur = executer(
+        "INSERT INTO articles (titre, slug, contenu, publie) VALUES (?, ?, ?, ?)",
+        (titre, slug, contenu, 1 if publie else 0),
+    )
+    return curseur.lastrowid
 
 
 def modifier_article(id_article, titre, contenu, publie):
-    """Met à jour titre, contenu, publie et modifie_le (= maintenant()).
-    Le slug ne change PAS : les liens déjà partagés restent valides.
-    Renvoie True si l'article existait, False sinon."""
-    # À FAIRE (étape 2)
-    # Indice : curseur.rowcount vaut le nombre de lignes modifiées par l'UPDATE.
-    raise AFaire(2, "modifier_article")
+    curseur = executer(
+        "UPDATE articles SET titre = ?, contenu = ?, publie = ?, "
+        "modifie_le = strftime('%Y-%m-%d %H:%M', 'now', 'localtime') WHERE id = ?",
+        (titre, contenu, 1 if publie else 0, id_article),
+    )
+    return curseur.rowcount
 
 
 def supprimer_article(id_article):
-    """Supprime l'article. Renvoie True s'il existait, False sinon."""
-    # À FAIRE (étape 2)
-    raise AFaire(2, "supprimer_article")
+    curseur = executer("DELETE FROM articles WHERE id = ?", (id_article,))
+    return curseur.rowcount
 
 
 # --------------------------------------------------------------------------
 # Messages reçus par le formulaire de contact
 # --------------------------------------------------------------------------
 def ajouter_message(nom, email, sujet, contenu):
-    """Enregistre un message (recu_le = maintenant(), lu = 0) ; renvoie son id."""
-    # À FAIRE (étape 2)
-    raise AFaire(2, "ajouter_message")
+    curseur = executer(
+        "INSERT INTO messages (nom, email, sujet, contenu) VALUES (?, ?, ?, ?)",
+        (nom, email, sujet, contenu),
+    )
+    return curseur.lastrowid
+
 
 
 def lister_messages():
-    """Tous les messages, les non lus d'abord, puis du plus récent au plus
-    ancien (recu_le décroissant, puis id décroissant)."""
-    # À FAIRE (étape 2)
-    # Indice : « ORDER BY lu, ... » : 0 (non lu) passe avant 1 (lu).
-    raise AFaire(2, "lister_messages")
+    return requete("SELECT * FROM messages ORDER BY lu ASC, recu_le DESC, id DESC")
 
 
 def marquer_lu(id_message):
-    """Marque le message comme lu. Renvoie True s'il existait."""
-    # À FAIRE (étape 2)
-    raise AFaire(2, "marquer_lu")
+    curseur = executer("UPDATE messages SET lu = 1 WHERE id = ?", (id_message,))
+    return curseur.rowcount
+
 
 
 def compter_messages_non_lus():
-    """Nombre de messages dont lu vaut 0."""
-    # À FAIRE (étape 2)
-    raise AFaire(2, "compter_messages_non_lus")
+    return requete("SELECT COUNT(*) AS n FROM messages WHERE lu = 0", une=True)["n"]
