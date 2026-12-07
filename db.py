@@ -121,9 +121,13 @@ def lister_experiences(categorie):
 
 def competences_par_categorie():
     groupes = {}
-    lignes = requete("SELECT * FROM competences ORDER BY categorie, id")
+    lignes = requete(
+        "SELECT nom, niveau, categorie FROM competences "
+        "ORDER BY categorie, niveau DESC, nom"
+    )
     for c in lignes:
-        groupes.setdefault(c["categorie"], []).append(c)
+        categorie = c.pop("categorie")
+        groupes.setdefault(categorie, []).append(c)
     return groupes
 
 

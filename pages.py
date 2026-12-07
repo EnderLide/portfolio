@@ -31,8 +31,12 @@ def cv():
     """Gabarit cv.html ; variables : experiences (catégorie "pro"),
     formations (catégorie "formation"), competences (le dict de
     competences_par_categorie)."""
-    # À FAIRE (étape 3)
-    raise AFaire(3, "cv")
+    return render_template(
+        "cv.html",
+        experiences=db.lister_experiences("pro"),
+        formations=db.lister_experiences("formation"),
+        competences=db.competences_par_categorie(),
+    )
 
 
 @pages.route("/projets")
@@ -40,17 +44,22 @@ def projets():
     """Gabarit projets.html ; variables : projets, technologies (toutes,
     pour les boutons de filtre), techno (le filtre choisi, ou None).
     Le filtre arrive dans l'URL :  /projets?techno=Flask"""
-    # À FAIRE (étape 3)
-    # Indice : request.args.get("techno") renvoie la valeur, ou None si elle est absente.
-    raise AFaire(3, "projets")
+    techno = request.args.get("techno")
+    return render_template(
+        "projets.html",
+        projets=db.lister_projets(techno=techno),
+        technologies=db.toutes_technologies(),
+        techno=techno,
+    )
 
 
 @pages.route("/projets/<slug>")
 def projet(slug):
     """Gabarit projet.html ; variable : projet. Projet inconnu → 404."""
-    # À FAIRE (étape 3)
-    # Indice : abort(404) interrompt la fonction et renvoie la page « introuvable ».
-    raise AFaire(3, "projet")
+    le_projet = db.projet_par_slug(slug)
+    if le_projet is None:
+        abort(404)
+    return render_template("projet.html", projet=le_projet)
 
 
 @pages.route("/blog")
@@ -59,18 +68,26 @@ def blog():
     (le dict de paginer). Seuls les articles PUBLIÉS apparaissent ; le nombre
     par page est current_app.config["ARTICLES_PAR_PAGE"]. La page arrive dans
     l'URL :  /blog?page=2  (page 1 si absente ou pas un nombre)."""
-    # À FAIRE (étape 3)
-    # Indice : request.args.get("page", 1, type=int) convertit en entier, et renvoie 1 en cas d'échec.
-    #          Ordre : compter_articles() → paginer(...) → lister_articles(limite=..., decalage=...).
-    raise AFaire(3, "blog")
+    page = request.args.get("page", 1, type=int)
+    par_page = current_app.config["ARTICLES_PAR_PAGE"]
+
+    nb_articles = db.compter_articles()
+    pagination = paginer(nb_articles, page, par_page)
+    articles = db.lister_articles(limite=par_page, decalage=pagination["decalage"])
+
+    return render_template("blog.html", articles=articles, pagination=pagination)
 
 
 @pages.route("/blog/<slug>")
 def article(slug):
     """Gabarit article.html ; variables : article, minutes (temps de lecture).
     Article inconnu OU brouillon → 404."""
-    # À FAIRE (étape 3)
-    raise AFaire(3, "article")
+    l_article = db.article_par_slug(slug)
+    if l_article is None:
+        abort(404)
+    minutes = temps_de_lecture(l_article["contenu"])
+    return render_template("article.html", article=l_article, minutes=minutes)
+
 
 
 @pages.route("/contact", methods=["GET", "POST"])
