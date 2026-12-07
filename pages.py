@@ -94,18 +94,31 @@ def article(slug):
 def contact():
     """Gabarit contact.html ; variables : erreurs (dict) et valeurs (ce que
     le visiteur a déjà tapé, pour ne pas lui faire tout retaper).
-
-    GET  : formulaire vide (erreurs = {}, valeurs = {}).
-    POST : valider_contact(request.form)
-           - erreurs → on réaffiche le formulaire, avec le code HTTP 400 ;
-           - sinon   → ajouter_message(...) avec les valeurs SANS les espaces
-             autour, flash("Merci, votre message a bien été envoyé.", "succes"),
-             puis redirect vers la page de contact (GET).
-    Anti-robot : le formulaire contient un champ caché « site_web » qu'un
-    humain ne voit pas. S'il est rempli, faites comme si tout allait bien
-    (même flash, même redirection) mais N'ENREGISTREZ RIEN.
+    ...
     """
-    # À FAIRE (étape 4)
-    # Indice : Une réponse avec un code : return render_template(...), 400
-    #          Le motif « POST → redirect → GET » évite qu'un F5 renvoie le formulaire une 2e fois.
-    raise AFaire(4, "contact")
+    if request.method == "POST":
+        # Anti-robot : le champ caché « site_web » est rempli -> on fait
+        # comme si tout allait bien, mais on n'enregistre rien.
+        if request.form.get("site_web"):
+            flash("Merci, votre message a bien été envoyé.", "succes")
+            return redirect(url_for("pages.contact"))
+
+        valeurs = request.form.to_dict()
+        erreurs = valider_contact(request.form)
+
+        if erreurs:
+            # Formulaire réaffiché avec les valeurs déjà tapées, code 400
+            return render_template("contact.html",
+                                   erreurs=erreurs, valeurs=valeurs), 400
+
+        db.ajouter_message(
+            valeurs["nom"].strip(),
+            valeurs["email"].strip(),
+            valeurs.get("sujet", "").strip(),
+            valeurs["message"].strip(),
+        )
+        flash("Merci, votre message a bien été envoyé.", "succes")
+        return redirect(url_for("pages.contact"))   # POST -> redirect -> GET
+
+    # GET : formulaire vide
+    return render_template("contact.html", erreurs={}, valeurs={})
