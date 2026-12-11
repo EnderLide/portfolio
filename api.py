@@ -20,7 +20,6 @@ from outils import extraire_resume
 
 api = Blueprint("api", __name__)
 
-
 @api.route("/profil")
 def profil():
     le_profil = db.lire_profil()
@@ -28,37 +27,43 @@ def profil():
         return jsonify({"erreur": "profil introuvable"}), 404
     return jsonify(le_profil)
 
-
 @api.route("/projets")
 def projets():
-    """La liste des projets (dict complets, technologies en liste), filtrée
-    par ?techno=... comme la page /projets."""
-    # À FAIRE (étape 6)
-    raise AFaire(6, "projets")
+    """..."""
+    techno = request.args.get("techno")
+    return jsonify(db.lister_projets(techno=techno))
 
 
 @api.route("/projets/<slug>")
 def projet(slug):
-    """Un projet ; inconnu → {"erreur": "projet introuvable"} avec le code 404."""
-    # À FAIRE (étape 6)
-    raise AFaire(6, "projet")
+    """..."""
+    le_projet = db.projet_par_slug(slug)
+    if le_projet is None:
+        return jsonify({"erreur": "projet introuvable"}), 404
+    return jsonify(le_projet)
 
 
 @api.route("/articles")
 def articles():
-    """Les articles PUBLIÉS, sans leur contenu complet. Chaque élément :
-        {"titre": ..., "slug": ..., "cree_le": ...,
-         "resume": extraire_resume(contenu),
-         "url": l'adresse COMPLÈTE de la page de l'article}
-    """
-    # À FAIRE (étape 6)
-    # Indice : url_for("pages.article", slug=..., _external=True) donne "http://.../blog/le-slug".
-    raise AFaire(6, "articles")
+    """..."""
+    resultat = []
+    for a in db.lister_articles():          # publiés seulement par défaut
+        resultat.append({
+            "titre": a["titre"],
+            "slug": a["slug"],
+            "cree_le": a["cree_le"],
+            "resume": extraire_resume(a["contenu"]),
+            "url": url_for("pages.article", slug=a["slug"], _external=True),
+        })
+    return jsonify(resultat)
 
 
 @api.route("/cv")
 def cv():
-    """Le CV complet : {"profil": ..., "experiences": [...],
-    "formations": [...], "competences": {...}}."""
-    # À FAIRE (étape 6)
-    raise AFaire(6, "cv")
+    """..."""
+    return jsonify({
+        "profil": db.lire_profil(),
+        "experiences": db.lister_experiences("pro"),
+        "formations": db.lister_experiences("formation"),
+        "competences": db.competences_par_categorie(),
+    })
