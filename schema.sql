@@ -53,20 +53,13 @@ CREATE TABLE projets (
     date          TEXT NOT NULL   -- « AAAA-MM »
 );
 
--- À FAIRE (étape 2) : écrivez ici les deux CREATE TABLE.
--- Indice : Table articles : id (clé auto-incrémentée), titre, slug (unique), contenu,
---          publie (entier 0 ou 1, 0 par défaut), cree_le (texte, obligatoire), modifie_le (texte, facultatif).
---          Table messages : id, nom, email, sujet (facultatif), contenu, recu_le (texte, obligatoire),
---          lu (entier 0 ou 1, 0 par défaut).  Modèle : la table projets ci-dessus.
-
--- Le compte administrateur (une ligne). Le mot de passe n'est jamais
--- stocké en clair : seulement son hachage (werkzeug.security).
 CREATE TABLE admin (
     id                  INTEGER PRIMARY KEY CHECK (id = 1),
     identifiant         TEXT NOT NULL,
     mot_de_passe_hash   TEXT NOT NULL
 );
 
+-- Les articles commencent en brouillon. Le slug unique sert dans l'URL.
 CREATE TABLE articles (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     titre      TEXT NOT NULL,
@@ -77,6 +70,7 @@ CREATE TABLE articles (
     modifie_le TEXT
 );
 
+-- Un nouveau message est non lu. SQLite renseigne sa date à l'insertion.
 CREATE TABLE messages (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     nom      TEXT NOT NULL,

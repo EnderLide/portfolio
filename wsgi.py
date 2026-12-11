@@ -6,4 +6,5 @@ qui cherche une variable nommée `application` : la voici.
 """
 from app import create_app
 
+# L'hébergeur importe cette variable pour lancer la même application qu'en local.
 application = create_app()

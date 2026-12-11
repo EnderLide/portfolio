@@ -11,7 +11,6 @@ from flask import (Blueprint, abort, current_app, flash, redirect,
                    render_template, request, url_for)
 
 import db
-from a_faire import AFaire
 from outils import paginer, temps_de_lecture, valider_contact
 
 pages = Blueprint("pages", __name__)
@@ -44,6 +43,7 @@ def projets():
     """Gabarit projets.html ; variables : projets, technologies (toutes,
     pour les boutons de filtre), techno (le filtre choisi, ou None).
     Le filtre arrive dans l'URL :  /projets?techno=Flask"""
+    # Le filtre est dans l'URL, donc le visiteur peut partager la page filtrée.
     techno = request.args.get("techno")
     return render_template(
         "projets.html",
@@ -71,17 +71,23 @@ def blog():
     page = request.args.get("page", 1, type=int)
     par_page = current_app.config["ARTICLES_PAR_PAGE"]
 
-    nb_articles = db.compter_articles()
+    recherche = request.args.get("q", "").strip()
+    # Je compte d'abord les résultats pour borner le numéro de page.
+    nb_articles = db.compter_articles(recherche=recherche)
     pagination = paginer(nb_articles, page, par_page)
-    articles = db.lister_articles(limite=par_page, decalage=pagination["decalage"])
-
-    return render_template("blog.html", articles=articles, pagination=pagination)
+    articles = db.lister_articles(
+        limite=par_page, decalage=pagination["decalage"], recherche=recherche,
+    )
+    return render_template(
+        "blog.html", articles=articles, pagination=pagination, recherche=recherche,
+    )
 
 
 @pages.route("/blog/<slug>")
 def article(slug):
     """Gabarit article.html ; variables : article, minutes (temps de lecture).
     Article inconnu OU brouillon → 404."""
+    # Côté public, un brouillon se comporte comme un article introuvable.
     l_article = db.article_par_slug(slug)
     if l_article is None:
         abort(404)
@@ -94,7 +100,7 @@ def article(slug):
 def contact():
     """Gabarit contact.html ; variables : erreurs (dict) et valeurs (ce que
     le visiteur a déjà tapé, pour ne pas lui faire tout retaper).
-    ...
+    Le GET affiche le formulaire, le POST vérifie les champs et enregistre le message.
     """
     if request.method == "POST":
         # Anti-robot : le champ caché « site_web » est rempli -> on fait
@@ -118,7 +124,8 @@ def contact():
             valeurs["message"].strip(),
         )
         flash("Merci, votre message a bien été envoyé.", "succes")
-        return redirect(url_for("pages.contact"))   # POST -> redirect -> GET
+        # Au rafraîchissement, le navigateur recharge le GET sans renvoyer le message.
+        return redirect(url_for("pages.contact"))
 
     # GET : formulaire vide
     return render_template("contact.html", erreurs={}, valeurs={})

@@ -15,7 +15,6 @@ La première route est écrite : elle sert de modèle.
 from flask import Blueprint, jsonify, request, url_for
 
 import db
-from a_faire import AFaire
 from outils import extraire_resume
 
 api = Blueprint("api", __name__)
@@ -29,14 +28,16 @@ def profil():
 
 @api.route("/projets")
 def projets():
-    """..."""
+    """Liste les projets, avec un filtre facultatif."""
+    # Je réutilise le même filtre que sur la page HTML des projets.
     techno = request.args.get("techno")
     return jsonify(db.lister_projets(techno=techno))
 
 
 @api.route("/projets/<slug>")
 def projet(slug):
-    """..."""
+    """Renvoie un projet par son slug."""
+    # Un programme reçoit aussi les erreurs en JSON, avec le code HTTP adapté.
     le_projet = db.projet_par_slug(slug)
     if le_projet is None:
         return jsonify({"erreur": "projet introuvable"}), 404
@@ -45,7 +46,8 @@ def projet(slug):
 
 @api.route("/articles")
 def articles():
-    """..."""
+    """Liste les articles publiés avec leurs résumés."""
+    # Je choisis les champs renvoyés : un résumé et un lien vers l'article complet.
     resultat = []
     for a in db.lister_articles():          # publiés seulement par défaut
         resultat.append({
@@ -60,7 +62,7 @@ def articles():
 
 @api.route("/cv")
 def cv():
-    """..."""
+    """Présente les données du CV en JSON."""
     return jsonify({
         "profil": db.lire_profil(),
         "experiences": db.lister_experiences("pro"),
