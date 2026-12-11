@@ -35,7 +35,7 @@
   <footer class="pied">
     {% if moi %}
       {{ moi.nom }}{% if moi.ville %} · {{ moi.ville }}{% endif %}
-      · <a href="mailto:{{ moi.email }}">{{ moi.email }}</a>
+      {% if moi.email %} · <a href="mailto:{{ moi.email }}">{{ moi.email }}</a>{% endif %}
       {% if moi.github %} · <a href="{{ moi.github }}">GitHub</a>{% endif %}
       {% if moi.linkedin %} · <a href="{{ moi.linkedin }}">LinkedIn</a>{% endif %}
     {% endif %}
