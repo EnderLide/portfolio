@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titre %}Gérer les projets{% endblock %}
+{% block contenu %}
+<p><a href="{{ url_for('admin.tableau') }}">← Tableau de bord</a></p>
+<h1>Gérer les projets</h1>
+<p><a class="bouton" href="{{ url_for('admin.formulaire_projet') }}">Nouveau projet</a></p>
+<table class="tableau">
+  <thead><tr><th>Titre</th><th>Date</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for projet in projets %}
+    <tr>
+      <td><a href="{{ url_for('pages.projet', slug=projet.slug) }}">{{ projet.titre }}</a></td>
+      <td>{{ projet.date }}</td>
+      <td class="actions">
+        <a href="{{ url_for('admin.formulaire_projet', id_projet=projet.id) }}">Modifier</a>
+        <form class="en-ligne" method="post" action="{{ url_for('admin.supprimer_projet', id_projet=projet.id) }}"
+              onsubmit="return confirm('Supprimer ce projet ?');">
+          <button class="lien danger">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3">Aucun projet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

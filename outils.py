@@ -11,7 +11,6 @@ Les deux premières fonctions sont écrites : elles servent de modèle.
 import math
 import unicodedata
 
-from a_faire import AFaire
 
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin",
         "juil.", "août", "sept.", "oct.", "nov.", "déc."]
@@ -57,6 +56,7 @@ def slugifier(titre):
         "œ": "oe", "æ": "ae",
     }
 
+    # Je remplace les accents, puis je ramène les séparateurs à un seul tiret.
     resultat = ""
     for c in titre.lower():
         c = accents.get(c, c)  # remplace l'accent, ou garde le caractère
@@ -87,6 +87,7 @@ def email_valide(email):
 
 def valider_contact(formulaire):
     """Vérifie le formulaire de contact ; renvoie un dict {champ: message}."""
+    # Je peux renvoyer plusieurs erreurs à la fois, une par champ.
     erreurs = {}
 
     nom = (formulaire.get("nom") or "").strip()
@@ -222,6 +223,7 @@ def paginer(nb_elements, page, par_page):
     >>> paginer(12, 2, 5)
     {'page': 2, 'nb_pages': 3, 'decalage': 5, 'precedente': 1, 'suivante': 3}
     """
+    # Même quand la liste est vide, je reste sur la page 1.
     nb_pages = max(1, math.ceil(nb_elements / par_page))
     page = max(1, min(page, nb_pages))
     decalage = (page - 1) * par_page

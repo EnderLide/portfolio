@@ -12,6 +12,7 @@ administrateur.
 
 Fichier fourni, mais c'est VOTRE contenu : modifiez-le librement.
 """
+import argparse
 import sqlite3
 
 from config import Config
@@ -90,26 +91,27 @@ ARTICLES = [
 ]
 
 
-def remplir(chemin_bdd):
+def remplir(chemin_bdd, profil=PROFIL, experiences=EXPERIENCES,
+            competences=COMPETENCES, projets=PROJETS, articles=ARTICLES):
     bdd = sqlite3.connect(chemin_bdd)
     for table in ("profil", "experiences", "competences", "projets"):
         bdd.execute(f"DELETE FROM {table}")
     bdd.execute(
         "INSERT INTO profil (id, nom, titre, bio, email, ville, github, linkedin) "
-        "VALUES (1, :nom, :titre, :bio, :email, :ville, :github, :linkedin)", PROFIL)
+        "VALUES (1, :nom, :titre, :bio, :email, :ville, :github, :linkedin)", profil)
     bdd.executemany(
         "INSERT INTO experiences (categorie, titre, organisation, lieu, debut, fin, description) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?)", EXPERIENCES)
+        "VALUES (?, ?, ?, ?, ?, ?, ?)", experiences)
     bdd.executemany("INSERT INTO competences (nom, categorie, niveau) VALUES (?, ?, ?)",
-                    COMPETENCES)
+                    competences)
     bdd.executemany(
         "INSERT INTO projets (titre, slug, resume, description, technologies, lien_code, "
-        "lien_demo, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", PROJETS)
+        "lien_demo, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", projets)
     try:
         bdd.execute("DELETE FROM articles")
         bdd.executemany(
             "INSERT INTO articles (titre, slug, contenu, publie, cree_le) VALUES (?, ?, ?, ?, ?)",
-            ARTICLES)
+            articles)
     except sqlite3.OperationalError:
         print("Table articles absente (étape 2, schema.sql) : articles non insérés.")
     bdd.commit()
@@ -117,5 +119,13 @@ def remplir(chemin_bdd):
 
 
 if __name__ == "__main__":
-    remplir(Config.BASE_DE_DONNEES)
+    parser = argparse.ArgumentParser(description="Remplit une base de portfolio déjà initialisée.")
+    parser.add_argument("--profil", choices=("exemple", "nathan"), default="exemple")
+    args = parser.parse_args()
+    if args.profil == "nathan":
+        import profil_nathan as donnees
+        remplir(Config.BASE_DE_DONNEES, donnees.PROFIL, donnees.EXPERIENCES,
+                donnees.COMPETENCES, donnees.PROJETS, donnees.ARTICLES)
+    else:
+        remplir(Config.BASE_DE_DONNEES)
     print(f"Base remplie : {Config.BASE_DE_DONNEES}")
