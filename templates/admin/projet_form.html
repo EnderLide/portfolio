@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titre %}{{ "Modifier le projet" if projet else "Nouveau projet" }}{% endblock %}
+{% block contenu %}
+<p><a href="{{ url_for('admin.projets') }}">← Gérer les projets</a></p>
+<h1>{{ "Modifier « " ~ projet.titre ~ " »" if projet else "Nouveau projet" }}</h1>
+<form method="post" class="formulaire large" novalidate>
+  {% for champ, libelle, type in (
+    ('titre', 'Titre', 'text'),
+    ('resume', 'Résumé', 'text'),
+    ('description', 'Description', 'textarea'),
+    ('technologies', 'Technologies (séparées par des virgules)', 'text'),
+    ('lien_code', 'Lien vers le code', 'url'),
+    ('lien_demo', 'Lien vers la démonstration', 'url'),
+    ('date', 'Mois du projet (AAAA-MM)', 'month')
+  ) %}
+    <label for="{{ champ }}">{{ libelle }}</label>
+    {% if type == 'textarea' %}
+      <textarea id="{{ champ }}" name="{{ champ }}" rows="8">{{ valeurs.get(champ) or '' }}</textarea>
+    {% else %}
+      <input id="{{ champ }}" name="{{ champ }}" type="{{ type }}" value="{{ valeurs.get(champ) or '' }}">
+    {% endif %}
+    {% if erreurs.get(champ) %}<p class="erreur">{{ erreurs[champ] }}</p>{% endif %}
+  {% endfor %}
+  <button class="bouton">Enregistrer</button>
+</form>
+{% endblock %}
