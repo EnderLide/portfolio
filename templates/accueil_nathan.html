@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{# Je garde le menu et le pied de page communs. Seul le contenu de l'accueil change. #}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+{% if moi %}
+<section class="intro" aria-labelledby="identite">
+  <div>
+    <p class="repere">{{ moi.ville }} &nbsp; / &nbsp; Bureau d’études CVC</p>
+    <h1 id="identite">{{ moi.nom }}</h1>
+    <p class="metier">{{ moi.titre }}</p>
+    {# Flask fournit le profil dans « moi ». Le filtre sépare les paragraphes de ma bio. #}
+    {% for p in moi.bio | paragraphes %}<p>{{ p }}</p>{% endfor %}
+    <div class="actions">
+      <a class="bouton" href="{{ url_for('pages.projets') }}">Voir mes projets →</a>
+      <a class="lien-cv" href="{{ url_for('pages.cv') }}">Mon CV</a>
+    </div>
+  </div>
+  {# L'exemple fonctionne aussi sur Netlify. Le navigateur fait le calcul sans appeler Flask. #}
+  <figure class="gaine">
+    <figcaption>Vitesse de l’air dans une gaine</figcaption>
+    <svg viewBox="0 0 360 152" role="img" aria-label="Gaine rectangulaire de 500 par 250 millimètres, traversée par un flux d’air">
+      <defs>
+        <marker id="pointe" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+          <path fill="#fcb676" d="M0 0L8 4 0 8Z"/>
+        </marker>
+      </defs>
+      <g stroke="#99cfc8" stroke-linejoin="round" fill="none">
+        <path d="M53 59L215 18H315L153 59Z" fill="#326166"/>
+        <path d="M153 59L315 18V68L153 109Z" fill="#204b54"/>
+        <path d="M53 59H153V109H53Z" fill="#0d2934"/>
+        <path d="M56 62H150V106H56Z"/>
+        <path d="M107 45H207V95M161 32H261V82M215 18V68H315M53 109L215 68" stroke-dasharray="3 4" opacity=".55"/>
+        <path d="M53 117V129M153 117V129M53 123H153M46 59H33M46 109H33M39 59V109"/>
+      </g>
+      <g fill="#e1f4ef" font-size="12" text-anchor="middle">
+        <text x="103" y="140">500 mm</text>
+        <text transform="translate(28 84) rotate(-90)">250 mm</text>
+      </g>
+      <g stroke="#fcb676" stroke-width="2.4" marker-end="url(#pointe)">
+        <path d="M65 76L126 61"/><path d="M65 88L140 69"/><path d="M65 100L140 81"/>
+        <path d="M256 42L343 20"/><path d="M256 54L343 32"/><path d="M256 66L343 44"/>
+      </g>
+    </svg>
+    <div class="mesures">
+      <label for="debit">Débit <output id="volume" for="debit">1 800 m³/h</output></label>
+      <div>Vitesse <output id="vitesse" for="debit">4,0 m/s</output></div>
+    </div>
+    <input type="range" min="450" max="3600" step="45" value="1800" id="debit" aria-describedby="aide">
+    <small id="aide">Exemple à section fixe · 0,125 m²</small>
+  </figure>
+  <script defer src="{{ url_for('static', filename='gaine.js') }}"></script>
+</section>
+{% else %}
+<p>Le profil est vide. Lancez <code>python remplir.py</code> sur une base initialisée.</p>
+{% endif %}
+
+<section aria-labelledby="selection">
+  <div class="ligne"><h2 id="selection">Projets récents</h2>
+    <a href="{{ url_for('pages.projets') }}">Tous les projets →</a>
+  </div>
+  <div class="grille">
+    {# Je réutilise la même carte sur l’accueil et sur la page Projets.
+       Si la liste est vide, le else affiche une phrase à la place des cartes. #}
+    {% for projet in projets %}
+      {% include "_carte_projet.html" %}
+    {% else %}
+      <p>Aucun projet pour l’instant.</p>
+    {% endfor %}
+  </div>
+</section>
+<section class="notes" aria-labelledby="carnet">
+  <div class="ligne"><h2 id="carnet">Notes de terrain</h2>
+    <a href="{{ url_for('pages.blog') }}">Tout le blog →</a>
+  </div>
+  <ul class="liste-articles">
+    {% for article in articles %}
+      {# Le slug identifie la fiche dans l'adresse. Le titre reste lisible pour le visiteur. #}
+      <li><a href="{{ url_for('pages.article', slug=article.slug) }}">{{ article.titre }}</a>
+        <time datetime="{{ article.cree_le[:10] }}">{{ article.cree_le[8:10] }}/{{ article.cree_le[5:7] }}/{{ article.cree_le[:4] }}</time></li>
+    {% else %}
+      <li>Aucun article publié.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

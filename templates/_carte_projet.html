@@ -3,6 +3,7 @@
 <article class="carte">
   <h3><a href="{{ url_for('pages.projet', slug=projet.slug) }}">{{ projet.titre }}</a></h3>
   <p>{{ projet.resume }}</p>
+  {# Chaque lien relance la route des projets en passant la technologie dans l'URL. #}
   <p class="etiquettes">
     {% for t in projet.technologies %}<a class="etiquette" href="{{ url_for('pages.projets', techno=t) }}">{{ t }}</a>{% endfor %}
   </p>

@@ -25,6 +25,7 @@
 {% endif %}
 {% endfor %}
 
+{# Je garde q dans les liens pour éviter de perdre la recherche en changeant de page. #}
 {% if pagination.nb_pages > 1 %}
 <nav class="pagination">
   {% if pagination.precedente %}<a href="{{ url_for('pages.blog', page=pagination.precedente, q=recherche or none) }}">← Plus récents</a>{% endif %}

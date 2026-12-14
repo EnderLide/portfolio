@@ -4,16 +4,34 @@
 {% block contenu %}
 {% if moi %}
 <section class="presentation">
-  <h1>{{ moi.nom }}</h1>
-  <p class="sous-titre">{{ moi.titre }}</p>
-  {% for p in moi.bio | paragraphes %}<p>{{ p }}</p>{% endfor %}
-  <p><a class="bouton" href="{{ url_for('pages.cv') }}">Voir mon CV</a>
-     <a class="bouton secondaire" href="{{ url_for('pages.contact') }}">Me contacter</a></p>
+  <img class="photo" src="{{ url_for('static', filename='photo.jpg') }}" alt="Portrait de {{ moi.nom }}">
+  <div>
+    <h1>{{ moi.nom }}</h1>
+    <p class="sous-titre">{{ moi.titre }}</p>
+    <div class="pastilles">
+      <span class="pastille">INSA Strasbourg</span>
+      <span class="pastille">Alternance</span>
+      <span class="pastille">Énergie &amp; environnement</span>
+      {% if moi.ville %}<span class="pastille">{{ moi.ville }}</span>{% endif %}
+    </div>
+    {% for p in moi.bio | paragraphes %}<p>{{ p }}</p>{% endfor %}
+    <p><a class="bouton" href="{{ url_for('pages.cv') }}">Voir mon CV</a>
+       <a class="bouton secondaire" href="{{ url_for('pages.contact') }}">Me contacter</a></p>
+  </div>
 </section>
+
+<div class="chiffres">
+  <div class="chiffre-cle"><strong>CPGE</strong><span>MPSI / PSI, 2024 – 2026</span></div>
+  <div class="chiffre-cle"><strong>3 langues</strong><span>français, anglais, allemand</span></div>
+  <div class="chiffre-cle"><strong>2023 →</strong><span>Europa-Park, 3 saisons</span></div>
+  <div class="chiffre-cle"><strong>Sept. 2026</strong><span>début à l'INSA</span></div>
+</div>
 {% else %}
 <section class="presentation">
-  <h1>Portfolio vide</h1>
-  <p>La base ne contient pas encore de profil : lancez <code>python remplir.py</code>.</p>
+  <div>
+    <h1>Portfolio vide</h1>
+    <p>La base ne contient pas encore de profil : lancez <code>python remplir.py</code>.</p>
+  </div>
 </section>
 {% endif %}
 

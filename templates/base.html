@@ -1,12 +1,15 @@
-{#- Gabarit commun à toutes les pages. Fourni : rien à écrire.
+{#- Gabarit commun à toutes les pages.
     Variable injectée partout par app.py : moi (le profil, ou None). -#}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263148">
+  <meta name="description" content="Portfolio de {{ moi.nom if moi else 'Mon portfolio' }} — {{ moi.titre if moi else '' }}">
   <title>{% block titre %}{% endblock %} — {{ moi.nom if moi else "Mon portfolio" }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23263148'/><circle cx='50' cy='50' r='20' fill='%23d9622b'/></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style_nathan.css' if config.PORTFOLIO_PROFIL == 'nathan' else 'style.css') }}">
 </head>
 <body>
   <header class="entete">
@@ -16,6 +19,7 @@
       <a href="{{ url_for('pages.projets') }}">Projets</a>
       <a href="{{ url_for('pages.blog') }}">Blog</a>
       <a href="{{ url_for('pages.contact') }}">Contact</a>
+      {# Ce test affiche le menu. C'est login_requis dans admin.py qui protège les routes. #}
       {% if session.admin %}
         <a class="admin" href="{{ url_for('admin.tableau') }}">Administration</a>
         <form class="en-ligne" method="post" action="{{ url_for('admin.deconnexion') }}">

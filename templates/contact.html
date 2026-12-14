@@ -6,6 +6,8 @@
 {% block contenu %}
 <h1>Me contacter</h1>
 <form method="post" class="formulaire" novalidate>
+  {# En cas d'erreur, je reprends ce que le visiteur a saisi dans valeurs.
+     Le nom du champ sert aussi à retrouver son message d'erreur. #}
   {% for champ, libelle, type in [("nom", "Votre nom", "text"), ("email", "Votre adresse électronique", "email"), ("sujet", "Sujet (facultatif)", "text")] %}
   <label for="{{ champ }}">{{ libelle }}</label>
   <input id="{{ champ }}" name="{{ champ }}" type="{{ type }}" value="{{ valeurs.get(champ, '') }}">
