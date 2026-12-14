@@ -1,47 +1,55 @@
-# Mon portfolio — kit de départ
+# Portfolio Flask — Nathan Méric et Raphaël Lallement
 
-Le sujet complet est dans `Projet_Portfolio.pdf`. Démarrage rapide, dans un
-terminal ouvert **dans ce dossier** (Python 3.10 ou plus récent) :
+Ce dossier contient le serveur commun, les gabarits et ces deux profils.
+L'historique GitHub est recensé dans `HISTORIQUE_GITHUB.md`.
 
-```
+## Lancer sur une base neuve
+
+Depuis le dossier portfolio, avec Python 3.10 ou plus récent, sous Windows PowerShell :
+
+```powershell
 python -m venv .venv
-.venv\Scripts\activate              (macOS, Linux : source .venv/bin/activate)
-pip install -r requirements.txt
-flask --app app init-db
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+$env:PORTFOLIO_PROFIL="nathan"
+$env:PORTFOLIO_BDD="instance/nathan.db"
+python -m flask --app app init-db
 python remplir.py
-flask --app app creer-admin
-flask --app app run --debug         puis ouvrir http://127.0.0.1:5000
+python -m flask --app app creer-admin
+python -m flask --app app run --port 5000
 ```
 
-Dans un second terminal :
+Sous macOS ou Linux, utiliser `source .venv/bin/activate`, puis
+`export PORTFOLIO_PROFIL=nathan` et `export PORTFOLIO_BDD=instance/nathan.db`.
+Créer le dossier `instance` si une clé SECRET_KEY est déjà définie et que le dossier manque.
+Dans un deuxième terminal, utiliser le profil `raphael`, la base `instance/raphael.db`
+et le port 5001. Garder les variables du profil pour chaque redémarrage.
 
-```
-python -m pytest
-```
+**Aux démarrages suivants**, relancer uniquement le serveur avec les variables du profil.
+`init-db` efface les tables. `remplir.py` remplace les projets, articles et données du profil.
+Ne jamais envoyer le dossier instance, la base ou les clés sur GitHub.
 
-Objectif : **88 passed**. Les fonctions à écrire contiennent
-`raise AFaire(...)` ; cherchez « À FAIRE » dans `outils.py`, `schema.sql`,
-`db.py`, `pages.py`, `admin.py` et `api.py`.
+## Deux publications Netlify
 
-Ne modifiez pas `tests/`, `a_faire.py` ni `app.py`. Le dossier `instance/`
-(base de données, clé secrète) ne doit jamais être publié : il est exclu
-par `.gitignore`.
+`python export_netlify.py` construit deux ZIP dans `exports/` à partir des profils de départ.
+On peut les déposer séparément sur Netlify. Les bases temporaires isolent les données
+publiques des messages et des identifiants. Les changements effectués en administration
+sur une autre base ne sont donc pas repris automatiquement.
+Le filtre et la recherche s’exécutent dans le navigateur. Le contact de Nathan renvoie vers
+PythonAnywhere. Pour tester les routes POST, l’API et l’administration des deux profils,
+lancer Flask en local. Sur un hébergement Python, le point d’entrée est `wsgi.application`.
 
-## Repères pour l’oral
+## Dans quel ordre lire le code ?
 
-- **Étape 0.** Quand je demande une page, Flask choisit une route. La route lit les données via `db.py`, puis renvoie du HTML ou du JSON.
-- **Étape 1.** Dans `outils.py`, je peux vérifier un résultat en appelant juste la fonction avec une valeur, sans ouvrir de page.
-- **Étape 2.** Dans `schema.sql`, je définis les tables. Dans `db.py`, je mets les valeurs dans les paramètres `?` et je récupère des dictionnaires.
-- **Étape 3.** Dans `pages.py`, le filtre des projets et la page du blog viennent de l’URL. Le gabarit met en forme les données.
-- **Étape 4.** Si le formulaire est invalide, je garde les champs saisis. Si le message est enregistré, je redirige pour éviter de le renvoyer en rechargeant.
-- **Étape 5.** L’admin vérifie le mot de passe avec son hachage. Les routes protégées regardent ensuite la session. Une suppression se fait en POST.
-- **Étape 6.** Les routes de l’API utilisent les mêmes fonctions de lecture. Elles renvoient des données JSON et un statut HTTP adapté.
-- **Étape 7.** L’hébergeur charge l’objet `application` dans `wsgi.py`. La base et la clé restent dans le dossier `instance/` de l’hébergement.
-- **Section 10.** Dans l’admin, je peux créer, modifier et supprimer un projet. Dans le blog, la recherche porte sur le titre et le contenu des articles publiés. Les tests sont dans `tests/test_extensions.py`.
+- **Étape 0.** `app.py` crée Flask et rattache les routes publiques, admin et API.
+- **Étape 1.** `outils.py` nettoie et valide les entrées, crée les slugs et calcule la pagination.
+- **Étape 2.** `schema.sql` crée les tables. `db.py` lit et écrit avec des paramètres.
+- **Étape 3.** `pages.py` transforme les demandes en pages HTML avec Jinja.
+- **Étape 4.** Le contact valide les champs, enregistre le message et redirige.
+- **Étape 5.** `admin.py` vérifie le hachage et la session avant les actions protégées.
+- **Étape 6.** `api.py` renvoie les données publiques en JSON.
+- **Étape 7.** `wsgi.py` donne à l'hébergeur le point d'entrée de Flask.
+- **Extensions.** Le blog recherche dans les articles publics. L'admin peut créer,
+  modifier et supprimer des projets. Les tests sont dans `tests/test_extensions.py`.
 
-## Données pour le premier déploiement
-
-Pour remplir une base neuve avec les données de Nathan, utiliser `python remplir.py --profil nathan`
-à la place de `python remplir.py`. Le profil d’exemple reste disponible. Sur une base en service,
-ne pas relancer `init-db` ou `remplir.py` pour faire une mise à jour du code. Ils réinitialisent des données.
-Les deux extensions utilisent les tables existantes.
+Exécuter `python -m pytest` pour lancer les 88 tests du sujet et les 7 tests d'extension.

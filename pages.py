@@ -2,10 +2,8 @@
 
 Une route = une URL + une fonction qui RENVOIE la réponse. Ici, presque
 toujours : render_template("gabarit.html", variable=valeur, ...).
-Le gabarit (dossier templates/) est fourni : il attend des variables
-précises, listées en tête de chaque fichier HTML et dans le sujet.
-
-La route accueil() est écrite : elle sert de modèle.
+Je choisis le gabarit selon le profil. Le CV, les projets et le blog gardent
+les mêmes routes pour les deux membres du binôme.
 """
 from flask import (Blueprint, abort, current_app, flash, redirect,
                    render_template, request, url_for)
@@ -18,8 +16,11 @@ pages = Blueprint("pages", __name__)
 
 @pages.route("/")
 def accueil():
+    # Je limite la sélection ici. La page Projets garde la liste complète.
+    # Le profil actif choisit la mise en page, et PORTFOLIO_BDD choisit la base.
+    page = "accueil_nathan.html" if current_app.config["PORTFOLIO_PROFIL"] == "nathan" else "accueil.html"
     return render_template(
-        "accueil.html",
+        page,
         projets=db.lister_projets(limite=3),
         articles=db.lister_articles(limite=3),
     )

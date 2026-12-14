@@ -31,6 +31,7 @@ class Config:
     SECRET_KEY = cle_secrete()
     BASE_DE_DONNEES = os.environ.get(
         "PORTFOLIO_BDD", str(DOSSIER_INSTANCE / "portfolio.db"))
+    PORTFOLIO_PROFIL = os.environ.get("PORTFOLIO_PROFIL", "raphael")
     ARTICLES_PAR_PAGE = 5
     # Le cookie de session n'est pas envoyé par un formulaire posté depuis
     # un autre site : protection simple contre les attaques CSRF.

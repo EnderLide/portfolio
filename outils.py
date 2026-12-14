@@ -41,7 +41,7 @@ def liste_technologies(chaine):
 
 
 # --------------------------------------------------------------------------
-# À écrire
+# Traitement des entrées et mise en forme
 # --------------------------------------------------------------------------
 def slugifier(titre):
     if titre == "" or titre=="?!":
@@ -226,6 +226,7 @@ def paginer(nb_elements, page, par_page):
     # Même quand la liste est vide, je reste sur la page 1.
     nb_pages = max(1, math.ceil(nb_elements / par_page))
     page = max(1, min(page, nb_pages))
+    # À la page 2, je saute une seule page complète, donc je pars de page - 1.
     decalage = (page - 1) * par_page
 
     precedente = page - 1 if page > 1 else None

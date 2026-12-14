@@ -157,6 +157,7 @@ def lister_projets(limite=None, techno=None):
             p for p in projets
             if voulu in [t.lower() for t in p["technologies"]]
         ]
+    # Je filtre avant de couper la liste, sinon je risque de rater un projet plus ancien.
     if limite is not None:
         projets = projets[:limite]
     return projets
@@ -314,3 +315,31 @@ def marquer_lu(id_message):
 
 def compter_messages_non_lus():
     return requete("SELECT COUNT(*) AS n FROM messages WHERE lu = 0", une=True)["n"]
+
+
+def remplacer_contenu(chemin_bdd, profil, experiences, competences, projets, articles):
+    """Recharge le contenu public en une transaction. Les messages et le compte restent en place."""
+    bdd = sqlite3.connect(chemin_bdd)
+    try:
+        # Si une insertion échoue, SQLite annule aussi les suppressions précédentes.
+        with bdd:
+            # La liste des tables est fixée ici, elle ne dépend jamais du visiteur.
+            for table in ("profil", "experiences", "competences", "projets"):
+                bdd.execute(f"DELETE FROM {table}")
+            bdd.execute(
+                "INSERT INTO profil (id, nom, titre, bio, email, ville, github, linkedin) "
+                "VALUES (1, :nom, :titre, :bio, :email, :ville, :github, :linkedin)", profil)
+            bdd.executemany(
+                "INSERT INTO experiences (categorie, titre, organisation, lieu, debut, fin, description) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)", experiences)
+            bdd.executemany("INSERT INTO competences (nom, categorie, niveau) VALUES (?, ?, ?)",
+                            competences)
+            bdd.executemany(
+                "INSERT INTO projets (titre, slug, resume, description, technologies, lien_code, "
+                "lien_demo, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", projets)
+            bdd.execute("DELETE FROM articles")
+            bdd.executemany(
+                "INSERT INTO articles (titre, slug, contenu, publie, cree_le) VALUES (?, ?, ?, ?, ?)",
+                    articles)
+    finally:
+        bdd.close()

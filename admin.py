@@ -58,7 +58,7 @@ def messages():
 
 
 # --------------------------------------------------------------------------
-# À écrire
+# Connexion et gestion des articles et messages
 # --------------------------------------------------------------------------
 def verifier_admin(identifiant, mot_de_passe):
     """Vérifie les identifiants avec le hachage enregistré en base."""
