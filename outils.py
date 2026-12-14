@@ -9,7 +9,6 @@ On les teste donc sans lancer le site :
 Les deux premières fonctions sont écrites : elles servent de modèle.
 """
 import math
-import unicodedata
 
 
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin",
@@ -44,8 +43,7 @@ def liste_technologies(chaine):
 # Traitement des entrées et mise en forme
 # --------------------------------------------------------------------------
 def slugifier(titre):
-    if titre == "" or titre=="?!":
-        return "sans-titre"
+    """Construit une adresse lisible, même si le titre ne contient que des symboles."""
     accents = {
         "à": "a", "â": "a", "ä": "a",
         "é": "e", "è": "e", "ê": "e", "ë": "e",
@@ -66,21 +64,21 @@ def slugifier(titre):
             elif resultat and resultat[-1] != "-":
                 resultat += "-"
 
-    return resultat.strip("-")
+    # Une fois les séparateurs retirés, il peut ne rester aucune lettre ni aucun chiffre.
+    return resultat.strip("-") or "sans-titre"
 
 def email_valide(email):
+    # Je vérifie la forme de l’adresse. Je ne peux pas savoir ici si la boîte existe.
     if email.count("@") != 1:
         return False
-    partie_avant, partie_apres = email.split("@")   
+    partie_avant, partie_apres = email.split("@")
     if partie_avant == "" or partie_apres == "":
         return False
     if "." not in partie_apres:
         return False
-    if email[email.find("@")+1] == ".":
+    if partie_apres.startswith(".") or partie_apres.endswith("."):
         return False
-    if " " in email:
-        return False  
-    if email[-1]==".":
+    if any(c.isspace() for c in email):
         return False
     return True
 
@@ -173,6 +171,7 @@ def decouper_paragraphes(texte):
         else:
             courant.append(ligne.strip())
 
+    # La dernière ligne peut finir sans ligne vide. Je garde aussi ce dernier bloc.
     if courant:
         paragraphes.append(" ".join(courant))
 
@@ -197,6 +196,7 @@ def extraire_resume(texte, longueur=160):
     if len(texte) <= longueur:
         return texte
 
+    # Je vérifie la longueur avant d’ajouter le mot pour ne pas le couper.
     resume = ""
     for mot in texte.split():
         if resume == "":

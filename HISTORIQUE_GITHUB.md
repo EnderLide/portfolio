@@ -33,3 +33,13 @@ Le ZIP réunit la version commune issue de la PR #1 et le contenu du commit
 Le relevé ci-dessus concerne la branche principale. La version de rendu reprend
 les extensions, les deux présentations, les commentaires et l’export des pages
 publiques. Les dossiers locaux, les bases et les clés de session sont exclus du ZIP.
+
+[Historique complet de la branche évaluée](https://github.com/EnderLide/portfolio/commits/rendu-binome-2026/)
+
+| Révision | Changement |
+|---|---|
+| [d21893a](https://github.com/EnderLide/portfolio/commit/d21893a) | Profils, SQL et export Netlify |
+| [1d407e1](https://github.com/EnderLide/portfolio/commit/1d407e1) | Styles et calcul interactif |
+| [8266a69](https://github.com/EnderLide/portfolio/commit/8266a698f7aee61c6e25412cf990cb76ee4fe1f5) | Accueils et commentaires Jinja |
+
+La révision suivante généralise le traitement des titres sans lettres ni chiffres.
