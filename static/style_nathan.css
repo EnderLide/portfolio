@@ -1,0 +1,179 @@
+/* La feuille de style de Nathan est chargée par base.html pour ce profil. */
+:root {
+  --accent: #08665f;
+  --accent-clair: #d6e8e4;
+  --texte: #102e37;
+  --gris: #52676a;
+  --fond: #ffffff;
+  --fond-doux: #f0f6f4;
+  --bord: #d3dfdc;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--texte); background: var(--fond);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--accent); }
+code { background: var(--fond-doux); padding: 0 .3em; border-radius: 3px; }
+
+.entete {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem 1.5rem; padding: 1rem max(1rem, calc(50% - 34rem));
+  border-bottom: 1px solid var(--bord);
+}
+.logo { font-weight: 700; font-size: 1.15rem; color: var(--texte); text-decoration: none; }
+.entete nav { display: flex; flex-wrap: wrap; gap: 1.1rem; align-items: center; }
+.entete nav a { color: var(--texte); text-decoration: none; }
+.entete nav a:hover { color: var(--accent); }
+.entete nav a.admin { color: var(--accent); font-weight: 600; }
+
+main { max-width: 68rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin: .5rem 0; }
+h2 { margin-top: 2.2rem; border-bottom: 2px solid var(--accent-clair); padding-bottom: .2rem; }
+.sous-titre { color: var(--gris); font-size: 1.15rem; margin-top: 0; }
+.date, .periode, .note, .organisation { color: var(--gris); font-size: .92rem; margin: .1rem 0; }
+.duree { font-size: .85rem; }
+
+.pied {
+  text-align: center; color: var(--gris); font-size: .9rem;
+  padding: 1.5rem 1rem; border-top: 1px solid var(--bord);
+}
+
+.bouton, button.bouton {
+  display: inline-block; padding: .55rem 1.1rem; border-radius: 6px; border: 0;
+  background: var(--accent); color: #fff; text-decoration: none; font: inherit; cursor: pointer;
+}
+.bouton.secondaire { background: var(--fond-doux); color: var(--texte); border: 1px solid var(--bord); }
+button.lien { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
+button.lien.danger { color: #9a1a1a; }
+form.en-ligne { display: inline; }
+
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+.carte {
+  border: 1px solid var(--bord); border-radius: 8px; padding: 1rem 1.1rem; background: var(--fond);
+}
+.carte h3 { margin: 0 0 .3rem; }
+.carte h3 a { color: var(--texte); text-decoration: none; }
+.carte h3 a:hover { color: var(--accent); }
+.carte.chiffre { text-decoration: none; color: var(--texte); }
+.carte.chiffre strong { display: block; font-size: 2rem; color: var(--accent); }
+
+.etiquettes, .filtres { display: flex; flex-wrap: wrap; gap: .4rem; }
+.etiquette {
+  font-size: .82rem; padding: .1rem .55rem; border-radius: 99px;
+  background: var(--fond-doux); color: var(--texte); text-decoration: none; border: 1px solid var(--bord);
+}
+.etiquette.active, .etiquette:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.liste-articles { padding-left: 1.1rem; }
+.liste-articles .date { margin-left: .5rem; }
+.extrait { margin-bottom: 1.6rem; }
+.extrait h2 { border: 0; margin: 0; }
+.pagination { display: flex; justify-content: space-between; margin-top: 2rem; }
+
+.frise { list-style: none; padding: 0; border-left: 3px solid var(--accent-clair); }
+.frise li { padding: 0 0 1.2rem 1.2rem; position: relative; }
+.frise li::before {
+  content: ""; position: absolute; left: -8px; top: .45rem;
+  width: 13px; height: 13px; border-radius: 50%; background: var(--accent);
+}
+.frise h3 { margin: .1rem 0; }
+.competences { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem 2rem; }
+.competences ul { list-style: none; padding: 0; }
+.competences li { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--bord); }
+.niveau { color: var(--accent); letter-spacing: 2px; }
+
+.formulaire { display: flex; flex-direction: column; gap: .3rem; max-width: 34rem; }
+.formulaire.etroit { max-width: 22rem; }
+.formulaire.large { max-width: none; }
+.formulaire label { font-weight: 600; margin-top: .7rem; }
+.formulaire label.case { font-weight: normal; }
+.formulaire input, .formulaire textarea {
+  font: inherit; padding: .5rem .6rem; border: 1px solid var(--bord); border-radius: 6px;
+}
+.formulaire button { align-self: flex-start; margin-top: 1rem; }
+.erreur { color: #9a1a1a; margin: 0; font-size: .92rem; }
+.piege { position: absolute; left: -10000px; }
+
+.flash { padding: .7rem 1rem; border-radius: 6px; background: var(--fond-doux); }
+.flash-succes { background: #e6f4ea; color: #1b5e20; }
+.flash-erreur { background: #fdecea; color: #8a1c1c; }
+
+.tableau { width: 100%; border-collapse: collapse; }
+.tableau th, .tableau td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--bord); }
+.tableau .actions { white-space: nowrap; }
+.tableau .actions a { margin-right: .8rem; }
+.message { border: 1px solid var(--bord); border-radius: 8px; padding: .8rem 1rem; margin-bottom: 1rem; }
+.message.non-lu { border-left: 4px solid var(--accent); }
+.message h3 { margin: .3rem 0; }
+.a-faire { border: 2px dashed var(--accent); border-radius: 8px; padding: 1rem 1.5rem; background: var(--accent-clair); }
+
+/* Le dessin reste à côté du texte tant qu'il y a assez de largeur pour le lire. */
+body {font: 16px/1.6 "Segoe UI", Arial, sans-serif; background:#fafbf8}
+main {padding:2.6rem 1.4rem 4rem; overflow-wrap:anywhere}
+.entete {padding:1.15rem max(1.4rem, calc(50% - 32.6rem));background:white}
+.entete nav a, .ligne a, .lien-cv {font-size:.94rem;font-weight:600}
+.entete nav {gap:1.8rem}
+.logo::before {content:"";display:inline-block;width:.8rem;height:.8rem;background:var(--accent);margin-right:.65rem;transform:skew(-20deg)}
+a {text-underline-offset:.24em}
+a:focus-visible, input:focus-visible, button:focus-visible {outline:3px solid #d87b32; outline-offset:4px}
+h1,h2,h3 {text-wrap:balance;letter-spacing:-.03em;line-height:1.15}
+h1 {font-size:clamp(2rem,4vw,3rem)}
+h2 {border:0;font-size:1.75rem;padding:0}
+main > p:not([class]),.extrait p {max-width:70ch}
+.intro {display:grid;grid-template-columns:1.22fr 1fr;gap:6%;align-items:center;margin: .7rem 0 3.2rem}
+.intro h1 {font:normal clamp(3.2rem,6.3vw,5.25rem)/1.07 Georgia,serif;letter-spacing:-.055em; margin:.6rem 0}
+.intro .repere {font:bold .75rem/1.4 monospace;text-transform:uppercase;letter-spacing:.11em;color:var(--accent);margin-top:0}
+.metier {font-size:clamp(1.12rem,2vw,1.39rem);font-weight:600;letter-spacing:-.035em;margin:0}
+.metier + p {color:#3f5659;max-width:55ch;line-height:1.64}
+.intro .actions,.ligne {display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.intro .actions {margin-top:1.6rem}
+.bouton {border-radius:.32rem;font-size:.95rem;font-weight:600;padding:.75rem 1.1rem}
+.bouton:hover {background:#123a42;color:white}
+.gaine {margin:0;padding:1.4rem 1.8rem;background:#10353e;color:white;border-radius:.7rem;box-shadow:0 10px 24px #10353e15}
+.gaine figcaption {font-size:1.12rem;font-weight:bold;letter-spacing:-.01em}
+.gaine svg {width:100%;display:block;margin:.4rem auto;max-height:165px}
+.mesures {display:flex;justify-content:space-between;color:#acd0cb;font-size:.85rem}
+.mesures div {text-align:right}
+.gaine output {display:block;font:600 1.26rem/1.3 "Segoe UI",Arial,sans-serif;color:white;font-variant-numeric:tabular-nums}
+#vitesse {color:#fcb676}
+#debit {display:block;width:100%;margin:.45rem 0;height:1.5rem;cursor:pointer;accent-color:#fcb676}
+.gaine small {color:#c1dfd9}
+.ligne {justify-content:space-between;margin-bottom:1.15rem;gap:.45rem}
+.ligne h2 {margin:0}
+.ligne a {text-decoration:none}
+.ligne a:hover,.carte h3 a:hover {text-decoration:underline}
+.grille {gap:1.1rem;grid-template-columns:repeat(3,minmax(0,1fr));counter-reset:projet}
+.carte {padding:1.35rem;display:flex;flex-direction:column;position:relative}
+.carte:has(h3)::before {counter-increment:projet;content:counter(projet,decimal-leading-zero) " /";color:var(--accent);font:600 .85rem monospace;margin-bottom:1rem}
+.carte:has(h3):hover {border-color:var(--accent)}
+.carte h3 {font-size:1.32rem}
+.carte h3 a::after {content:"";position:absolute;inset:0}
+.carte p {margin:.45rem 0 1.2rem;color:#42575c}
+.carte .etiquettes {margin:auto 0 0;position:relative;align-self:start}
+.etiquette {font-size:.8rem;border:0;border-radius:.25rem;padding:.24rem .55rem}
+.liste-articles {list-style:none;padding:0}
+.notes {margin-top:3rem}
+.liste-articles li {border-top:1px solid var(--bord);display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0}
+.liste-articles a {font-weight:600;color:var(--texte)}
+time {font: .84rem monospace;color:var(--gris)}
+.formulaire {margin-bottom:2rem}
+.niveau {white-space:nowrap}
+.competences li {gap:.5rem}
+@media (max-width:880px) {
+  .intro {grid-template-columns:1fr;gap:2rem}
+  .gaine {width:100%;max-width:34rem}
+  .grille {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px) {
+  main {padding:1.5rem 1rem 3rem}
+  .entete {padding:.9rem 1rem}
+  .entete nav {width:100%;justify-content:space-between;gap:.5rem}
+  .intro {margin-bottom:2rem}
+  .grille {grid-template-columns:1fr}
+  .gaine {padding:1.2rem}
+  .ligne h2 {font-size:1.45rem}
+  .liste-articles li {flex-direction:column-reverse;align-items:start;gap:.4rem}
+  .formulaire input,.formulaire textarea {min-width:0;width:100%}
+}
