@@ -87,7 +87,7 @@ décorateur `login_requis` vérifie la session avant d'afficher les messages.
 `static/style_nathan.css` règle la présentation. Le calcul de vitesse
 de l'accueil se trouve dans `static/gaine.js`.
 
-Le dépôt du binôme est privé. Le code à consulter est sur la
+Le code à consulter est sur la
 [branche du rendu](https://github.com/EnderLide/portfolio/tree/rendu-binome-2026).
 
 Dans `.gitignore`, j'indique des chemins et des motifs, comme `instance/`.

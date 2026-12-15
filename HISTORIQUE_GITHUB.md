@@ -1,17 +1,11 @@
 # Historique GitHub
 
-Dépôt privé [EnderLide/portfolio](https://github.com/EnderLide/portfolio).
-[Historique de main](https://github.com/EnderLide/portfolio/commits/main/).
-
-Relevé de la branche `main` au 14 décembre 2026, tête
-[`ba5a5c1`](https://github.com/EnderLide/portfolio/commit/ba5a5c1594f58074a80efde4a48ef73260c45b82).
-Le ZIP réunit la version commune issue de la PR #1 et le contenu du commit
-« Rendu final Raphael ». Le relevé conserve les intitulés d’origine.
+Le code remis est sur la [branche rendu-binome-2026](https://github.com/EnderLide/portfolio/tree/rendu-binome-2026).
+L'[historique de cette branche](https://github.com/EnderLide/portfolio/commits/rendu-binome-2026/)
+permet de suivre les étapes du projet.
 
 | Date | Commit | Compte GitHub | Intitulé |
 |---|---|---|---|
-| 11/12/2026 | [`ba5a5c1`](https://github.com/EnderLide/portfolio/commit/ba5a5c1594f58074a80efde4a48ef73260c45b82) | EnderLide | Rendu final Raphael |
-| 11/12/2026 | [`e860b53`](https://github.com/EnderLide/portfolio/commit/e860b5308cff35748e3036f27b64663926435d2f) | nathanmeric | Merge pull request #1 from EnderLide/portfolio-extensions-oral |
 | 11/12/2026 | [`5c42b1f`](https://github.com/EnderLide/portfolio/commit/5c42b1f7aad1c8e6f7eb17199340d0466cf13d47) | nathanmeric | Tester la gestion des projets et la recherche du blog |
 | 11/12/2026 | [`36cd5cd`](https://github.com/EnderLide/portfolio/commit/36cd5cd5b8524b38cb9d1429e3b0830dff5be0e3) | nathanmeric | Ajouter les écrans de gestion des projets |
 | 11/12/2026 | [`cf426d5`](https://github.com/EnderLide/portfolio/commit/cf426d533665b87f2707108c9c531cfda56a2356) | nathanmeric | Ajouter le formulaire de recherche du blog |
@@ -30,16 +24,10 @@ Le ZIP réunit la version commune issue de la PR #1 et le contenu du commit
 
 ## Version de rendu
 
-Le relevé ci-dessus concerne la branche principale. La version de rendu reprend
-les extensions, les deux présentations, les commentaires et l’export des pages
-publiques. Les dossiers locaux, les bases et les clés de session sont exclus du ZIP.
-
-[Historique complet de la branche évaluée](https://github.com/EnderLide/portfolio/commits/rendu-binome-2026/)
-
 | Révision | Changement |
 |---|---|
-| [d21893a](https://github.com/EnderLide/portfolio/commit/d21893a) | Profils, SQL et export Netlify |
-| [1d407e1](https://github.com/EnderLide/portfolio/commit/1d407e1) | Styles et calcul interactif |
-| [8266a69](https://github.com/EnderLide/portfolio/commit/8266a698f7aee61c6e25412cf990cb76ee4fe1f5) | Accueils et commentaires Jinja |
+| 51538f7 | Mise en ligne des deux applications Flask |
+| a30b8a2 | Retrait de l'ancien export statique |
+| a922196 | Harmonisation des pages de Nathan et amélioration des gabarits |
 
-La révision suivante généralise le traitement des titres sans lettres ni chiffres.
+Les clés, les bases, l'environnement virtuel et les caches sont exclus du ZIP.
