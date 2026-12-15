@@ -29,15 +29,33 @@ et le port 5001. Garder les variables du profil pour chaque redémarrage.
 `init-db` efface les tables. `remplir.py` remplace les projets, articles et données du profil.
 Ne jamais envoyer le dossier instance, la base ou les clés sur GitHub.
 
-## Deux publications Netlify
+## Héberger les deux portfolios sur PythonAnywhere
 
-`python export_netlify.py` construit deux ZIP dans `exports/` à partir des profils de départ.
-On peut les déposer séparément sur Netlify. Les bases temporaires isolent les données
-publiques des messages et des identifiants. Les changements effectués en administration
-sur une autre base ne sont donc pas repris automatiquement.
-Le filtre et la recherche s’exécutent dans le navigateur. Le contact de Nathan renvoie vers
-PythonAnywhere. Pour tester les routes POST, l’API et l’administration des deux profils,
-lancer Flask en local. Sur un hébergement Python, le point d’entrée est `wsgi.application`.
+Nathan utilise la racine du domaine. Raphaël utilise le chemin `/raphael/`.
+Les deux ont leur formulaire, leur API, leur administration et leur base SQLite.
+
+1. Installer les dépendances dans le virtualenv de l'application.
+2. Exécuter `python preparer_binome.py` depuis le dossier du projet. Les bases
+   existantes sont conservées. Pour réutiliser une base de production, définir
+   la variable correspondante `PORTFOLIO_BDD_NATHAN` ou `PORTFOLIO_BDD_RAPHAEL`
+   au même chemin absolu dans la console et dans la configuration WSGI.
+3. Dans le fichier WSGI de l'application, ajouter le chemin absolu du projet à
+   `sys.path`, puis importer `application` depuis `wsgi_binome`.
+4. Activer HTTPS et recharger l'application. Flask sert les fichiers statiques
+   sous `/static/` et `/raphael/static/`. Si une règle de fichiers statiques
+   existe déjà dans le panneau Web, vérifier qu'elle pointe vers cette version.
+5. Pour créer le compte admin d'un profil, passer sa base via `PORTFOLIO_BDD`
+   à la commande `python -m flask --app app creer-admin`. Cette commande remplace
+   le compte admin de la base sélectionnée.
+
+En local, sous macOS ou Linux :
+```bash
+python preparer_binome.py
+PORTFOLIO_HTTP_LOCAL=1 python wsgi_binome.py
+```
+
+Sous PowerShell, définir `$env:PORTFOLIO_HTTP_LOCAL = "1"` avant de lancer Flask.
+Ouvrir ensuite `http://127.0.0.1:5000/` et `http://127.0.0.1:5000/raphael/`.
 
 ## Dans quel ordre lire le code ?
 

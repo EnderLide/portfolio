@@ -39,7 +39,7 @@ def login_requis(vue):
     @wraps(vue)
     def vue_protegee(*args, **kwargs):
         if "admin" not in session:
-            return redirect(url_for("admin.connexion", suivant=request.path))
+            return redirect(url_for("admin.connexion", suivant=request.script_root + request.path))
         return vue(*args, **kwargs)
     return vue_protegee
 
@@ -81,7 +81,7 @@ def connexion():
             flash("Bienvenue !", "succes")
             suivant = request.args.get("suivant", "")
             # Anti « open redirect » : seulement une adresse interne /admin/...
-            if suivant.startswith("/admin/"):
+            if suivant.startswith(request.script_root + "/admin/"):
                 return redirect(suivant)
             return redirect(url_for("admin.tableau"))
         flash("Identifiant ou mot de passe incorrect.", "erreur")
