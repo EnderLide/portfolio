@@ -71,3 +71,26 @@ Ouvrir ensuite `http://127.0.0.1:5000/` et `http://127.0.0.1:5000/raphael/`.
   modifier et supprimer des projets. Les tests sont dans `tests/test_extensions.py`.
 
 Exécuter `python -m pytest` pour lancer les 88 tests du sujet et les 7 tests d'extension.
+
+## Lire le code dans l'ordre
+
+Le navigateur demande une URL. En ligne, `wsgi_binome.py` choisit le profil.
+`app.py` construit l'application et enregistre ses routes. Si je clique sur
+une carte, `pages.py` reçoit le slug, `db.py` cherche la fiche dans SQLite et
+Jinja affiche `templates/projet.html`. La route correspondante dans `api.py`
+réutilise la même lecture et renvoie du JSON. `outils.py` regroupe les calculs
+et validations qui peuvent être testés sans démarrer le site.
+
+Pour comprendre un message envoyé, suivre `pages.contact`,
+`outils.valider_contact` puis `db.ajouter_message`. Dans `admin.py`, le
+décorateur `login_requis` vérifie la session avant d'afficher les messages.
+`static/style_nathan.css` règle la présentation. Le calcul de vitesse
+de l'accueil se trouve dans `static/gaine.js`.
+
+Le dépôt du binôme est privé. Le code à consulter est sur la
+[branche du rendu](https://github.com/EnderLide/portfolio/tree/rendu-binome-2026).
+
+Dans `.gitignore`, j'indique des chemins et des motifs, comme `instance/`.
+Les valeurs des clés restent sur le serveur et sont générées à l'installation.
+Une règle d'exclusion s'applique aux fichiers non suivis. Elle ne retire pas un
+fichier déjà enregistré dans Git.
