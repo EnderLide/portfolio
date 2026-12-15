@@ -4,13 +4,14 @@
 {% extends "base.html" %}
 {% block titre %}Blog{% endblock %}
 {% block contenu %}
-<h1>Blog</h1>
-<form method="get" action="{{ url_for('pages.blog') }}" class="formulaire">
+<div class="page-titre"><h1>Blog</h1></div>
+<form method="get" action="{{ url_for('pages.blog') }}" class="formulaire recherche-blog">
   <label for="q">Rechercher dans le blog</label>
   <input id="q" name="q" type="search" value="{{ recherche }}">
   <button class="bouton">Rechercher</button>
   {% if recherche %}<a href="{{ url_for('pages.blog') }}">Effacer la recherche</a>{% endif %}
 </form>
+<section class="articles-blog" aria-label="Articles">
 {% for article in articles %}
 <article class="extrait">
   <h2><a href="{{ url_for('pages.article', slug=article.slug) }}">{{ article.titre }}</a></h2>
@@ -24,6 +25,8 @@
 <p>Aucun article publié pour l'instant.</p>
 {% endif %}
 {% endfor %}
+
+</section>
 
 {# Je garde q dans les liens pour éviter de perdre la recherche en changeant de page. #}
 {% if pagination.nb_pages > 1 %}

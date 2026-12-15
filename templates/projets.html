@@ -5,14 +5,14 @@
 {% extends "base.html" %}
 {% block titre %}Projets{% endblock %}
 {% block contenu %}
-<h1>Projets</h1>
-<p class="filtres">
-  <a class="etiquette {{ 'active' if not techno }}" href="{{ url_for('pages.projets') }}">Tous</a>
+<div class="page-titre"><h1>Projets</h1></div>
+<nav class="filtres" aria-label="Filtrer les projets">
+  <a class="etiquette {{ 'active' if not techno }}" href="{{ url_for('pages.projets') }}"{% if not techno %} aria-current="true"{% endif %}>Tous</a>
   {% for t in technologies %}
     <a class="etiquette {{ 'active' if techno and t.lower() == techno.lower() }}"
-       href="{{ url_for('pages.projets', techno=t) }}">{{ t }}</a>
+       href="{{ url_for('pages.projets', techno=t) }}"{% if techno and t.lower() == techno.lower() %} aria-current="true"{% endif %}>{{ t }}</a>
   {% endfor %}
-</p>
+</nav>
 <div class="grille">
   {% for projet in projets %}
     {% include "_carte_projet.html" %}

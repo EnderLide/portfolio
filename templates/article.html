@@ -2,11 +2,15 @@
 {% extends "base.html" %}
 {% block titre %}{{ article.titre }}{% endblock %}
 {% block contenu %}
-<p><a href="{{ url_for('pages.blog') }}">← Tous les articles</a></p>
-<article>
+<article class="fiche">
+<p class="fil"><a href="{{ url_for('pages.blog') }}">← Tous les articles</a></p>
+<header class="fiche-titre">
   <h1>{{ article.titre }}</h1>
   <p class="date">{{ article.cree_le[:10] }} · {{ minutes }} min de lecture
      {% if article.modifie_le %} · modifié le {{ article.modifie_le[:10] }}{% endif %}</p>
+</header>
+  <div class="fiche-texte">
   {% for p in article.contenu | paragraphes %}<p>{{ p }}</p>{% endfor %}
+  </div>
 </article>
 {% endblock %}

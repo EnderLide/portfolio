@@ -14,11 +14,16 @@
 <body>
   <header class="entete">
     <a class="logo" href="{{ url_for('pages.accueil') }}">{{ moi.nom if moi else "Mon portfolio" }}</a>
-    <nav>
-      <a href="{{ url_for('pages.cv') }}">CV</a>
-      <a href="{{ url_for('pages.projets') }}">Projets</a>
-      <a href="{{ url_for('pages.blog') }}">Blog</a>
-      <a href="{{ url_for('pages.contact') }}">Contact</a>
+    <nav aria-label="Navigation principale">
+      {# Sur une fiche, j'indique aussi à quelle rubrique elle appartient. #}
+      {% for route, libelle, endpoints in [
+        ("cv", "CV", ("pages.cv",)),
+        ("projets", "Projets", ("pages.projets", "pages.projet")),
+        ("blog", "Blog", ("pages.blog", "pages.article")),
+        ("contact", "Contact", ("pages.contact",))
+      ] %}
+        <a href="{{ url_for('pages.' ~ route) }}"{% if request.endpoint in endpoints %} aria-current="{{ 'page' if request.endpoint == 'pages.' ~ route else 'true' }}"{% endif %}>{{ libelle }}</a>
+      {% endfor %}
       {# Ce test affiche le menu. C'est login_requis dans admin.py qui protège les routes. #}
       {% if session.admin %}
         <a class="admin" href="{{ url_for('admin.tableau') }}">Administration</a>

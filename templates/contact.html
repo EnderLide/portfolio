@@ -4,19 +4,19 @@
 {% extends "base.html" %}
 {% block titre %}Contact{% endblock %}
 {% block contenu %}
-<h1>Me contacter</h1>
-<form method="post" class="formulaire" novalidate>
+<div class="page-titre"><h1>Me contacter</h1></div>
+<form method="post" class="formulaire formulaire-contact" novalidate>
   {# En cas d'erreur, je reprends ce que le visiteur a saisi dans valeurs.
      Le nom du champ sert aussi à retrouver son message d'erreur. #}
   {% for champ, libelle, type in [("nom", "Votre nom", "text"), ("email", "Votre adresse électronique", "email"), ("sujet", "Sujet (facultatif)", "text")] %}
   <label for="{{ champ }}">{{ libelle }}</label>
-  <input id="{{ champ }}" name="{{ champ }}" type="{{ type }}" value="{{ valeurs.get(champ, '') }}">
-  {% if erreurs[champ] %}<p class="erreur">{{ erreurs[champ] }}</p>{% endif %}
+  <input id="{{ champ }}" name="{{ champ }}" type="{{ type }}" {% if erreurs[champ] %}aria-invalid="true" aria-describedby="{{ champ }}-erreur"{% endif %} value="{{ valeurs.get(champ, '') }}">
+  {% if erreurs[champ] %}<p class="erreur" id="{{ champ }}-erreur">{{ erreurs[champ] }}</p>{% endif %}
   {% endfor %}
 
   <label for="message">Votre message</label>
-  <textarea id="message" name="message" rows="7">{{ valeurs.get('message', '') }}</textarea>
-  {% if erreurs.message %}<p class="erreur">{{ erreurs.message }}</p>{% endif %}
+  <textarea id="message" name="message" rows="7" {% if erreurs.message %}aria-invalid="true" aria-describedby="message-erreur"{% endif %}>{{ valeurs.get('message', '') }}</textarea>
+  {% if erreurs.message %}<p class="erreur" id="message-erreur">{{ erreurs.message }}</p>{% endif %}
 
   {#- Champ piège pour les robots : invisible pour un humain. -#}
   <div class="piege" aria-hidden="true">

@@ -5,6 +5,7 @@
 {% extends "base.html" %}
 {% block titre %}CV{% endblock %}
 
+{# Je réutilise la même frise pour mes expériences et ma formation. #}
 {% macro frise(liste) %}
 <ol class="frise">
   {% for e in liste %}
@@ -21,15 +22,23 @@
 {% endmacro %}
 
 {% block contenu %}
+<div class="page-titre">
 <h1>Curriculum vitæ</h1>
 {% if moi %}<p class="sous-titre">{{ moi.titre }}</p>{% endif %}
 
+</div>
+<div class="cv-parcours">
+<section>
 <h2>Expérience</h2>
 {{ frise(experiences) }}
 
+</section>
+<section>
 <h2>Formation</h2>
 {{ frise(formations) }}
 
+</section>
+</div>
 <h2>Compétences</h2>
 <div class="competences">
   {% for categorie, liste in competences.items() %}
