@@ -23,7 +23,9 @@ import click
 from flask import current_app, g
 from werkzeug.security import generate_password_hash
 
+from a_faire import AFaire
 from outils import liste_technologies, slugifier
+from outils import slugifier
 
 # --------------------------------------------------------------------------
 # Fourni : connexion, création des tables, commandes flask
@@ -105,10 +107,6 @@ def init_app(app):
 # --------------------------------------------------------------------------
 # Profil, CV — la première fonction est écrite (modèle)
 # --------------------------------------------------------------------------
-def lire_admin():
-    return requete("SELECT identifiant, mot_de_passe_hash FROM admin WHERE id = 1", une=True)
-
-
 def lire_profil():
     """Le profil (un dict), ou None si la table est vide."""
     return requete("SELECT * FROM profil WHERE id = 1", une=True)
@@ -122,7 +120,6 @@ def lister_experiences(categorie):
 
 
 def competences_par_categorie():
-    # Je regroupe les lignes par catégorie pour les afficher en blocs dans le CV.
     groupes = {}
     lignes = requete(
         "SELECT nom, niveau, categorie FROM competences "
@@ -138,7 +135,7 @@ def competences_par_categorie():
 # Projets
 # --------------------------------------------------------------------------
 def _decouper_technologies(texte):
-    return liste_technologies(texte or "")
+    return [t.strip() for t in (texte or "").split(",") if t.strip()]
 
 
 def _preparer_projet(projet):
@@ -150,7 +147,6 @@ def _preparer_projet(projet):
 def lister_projets(limite=None, techno=None):
     projets = [_preparer_projet(p) for p in
                requete("SELECT * FROM projets ORDER BY date DESC, id DESC")]
-    # Je filtre sur le nom entier de la techno, même si la casse change.
     if techno:
         voulu = techno.strip().lower()
         projets = [
@@ -175,71 +171,25 @@ def toutes_technologies():
     return sorted(vues.values(), key=str.lower)
 
 
-def projet_par_id(id_projet):
-    # Le formulaire d'édition utilise la chaîne de technos telle qu'elle est stockée.
-    return requete("SELECT * FROM projets WHERE id = ?", (id_projet,), une=True)
-
-
-def creer_projet(titre, resume, description, technologies, lien_code, lien_demo, date):
-    base = slugifier(titre) or "projet"
-    slug = base
-    numero = 2
-    bdd = connexion()
-    with bdd:
-        # Je réserve l'écriture le temps de choisir et d'enregistrer un slug libre.
-        bdd.execute("BEGIN IMMEDIATE")
-        while requete("SELECT id FROM projets WHERE slug = ?", (slug,), une=True):
-            slug = f"{base}-{numero}"
-            numero += 1
-        curseur = bdd.execute(
-            "INSERT INTO projets (titre, slug, resume, description, technologies, "
-            "lien_code, lien_demo, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (titre, slug, resume, description, technologies, lien_code, lien_demo, date),
-        )
-        return curseur.lastrowid
-
-
-def modifier_projet(id_projet, titre, resume, description, technologies, lien_code, lien_demo, date):
-    # Je garde le slug pour que l'ancienne adresse du projet fonctionne toujours.
-    return executer(
-        "UPDATE projets SET titre = ?, resume = ?, description = ?, technologies = ?, "
-        "lien_code = ?, lien_demo = ?, date = ? WHERE id = ?",
-        (titre, resume, description, technologies, lien_code, lien_demo, date, id_projet),
-    ).rowcount
-
-
-def supprimer_projet(id_projet):
-    return executer("DELETE FROM projets WHERE id = ?", (id_projet,)).rowcount
-
-
 # --------------------------------------------------------------------------
 # Articles du blog
 # --------------------------------------------------------------------------
-def _filtre_articles(publies_seulement, recherche):
-    # Même filtre pour compter les résultats et afficher la page.
-    conditions = ["publie = 1"] if publies_seulement else []
+def compter_articles(publies_seulement=True):
+    sql = "SELECT COUNT(*) AS n FROM articles"
+    if publies_seulement:
+        sql += " WHERE publie = 1"
+    return requete(sql, une=True)["n"]
+
+
+def lister_articles(limite=None, decalage=0, publies_seulement=True):
+    sql = "SELECT * FROM articles"
+    if publies_seulement:
+        sql += " WHERE publie = 1"
+    sql += " ORDER BY cree_le DESC, id DESC"
     parametres = ()
-    if recherche:
-        # Les % que j'ajoute servent à chercher au milieu du texte.
-        # Les % et _ saisis par le visiteur restent des caractères ordinaires.
-        terme = recherche.replace("!", "!!").replace("%", "!%").replace("_", "!_")
-        motif = f"%{terme}%"
-        conditions.append("(titre LIKE ? ESCAPE '!' OR contenu LIKE ? ESCAPE '!')")
-        parametres = (motif, motif)
-    return (" WHERE " + " AND ".join(conditions) if conditions else ""), parametres
-
-
-def compter_articles(publies_seulement=True, recherche=None):
-    filtre, parametres = _filtre_articles(publies_seulement, recherche)
-    return requete("SELECT COUNT(*) AS n FROM articles" + filtre, parametres, une=True)["n"]
-
-
-def lister_articles(limite=None, decalage=0, publies_seulement=True, recherche=None):
-    filtre, parametres = _filtre_articles(publies_seulement, recherche)
-    sql = "SELECT * FROM articles" + filtre + " ORDER BY cree_le DESC, id DESC"
     if limite is not None:
         sql += " LIMIT ? OFFSET ?"
-        parametres += (limite, decalage)
+        parametres = (limite, decalage)
     return requete(sql, parametres)
 
 
@@ -255,7 +205,6 @@ def article_par_id(id_article):
 
 
 def slug_disponible(titre, id_article=None):
-    # Un même titre peut être utilisé plusieurs fois : j'ajoute alors un numéro.
     base = slugifier(titre) or "article"
     slug = base
     n = 2
