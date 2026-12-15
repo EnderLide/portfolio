@@ -177,3 +177,53 @@ time {font: .84rem monospace;color:var(--gris)}
   .liste-articles li {flex-direction:column-reverse;align-items:start;gap:.4rem}
   .formulaire input,.formulaire textarea {min-width:0;width:100%}
 }
+
+/* Je garde la même typographie sur les pages qu'on ouvre depuis l'accueil. */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { width: 100%; }
+.pied { margin-top: auto; }
+.entete nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; color: var(--accent); }
+.page-titre { border-bottom: 1px solid var(--bord); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+.page-titre h1, .fiche h1 { font-family: Georgia, serif; font-weight: normal; font-size: clamp(2.35rem, 5vw, 4rem); }
+.page-titre h1 { margin-top: 0; }
+.filtres { gap: .55rem; margin: 0 0 1.5rem; }
+.filtres .etiquette { background: white; border: 1px solid var(--bord); border-radius: 2rem; padding: .38rem .8rem; }
+.filtres .etiquette.active, .filtres .etiquette:hover { color: white; background: var(--accent); border-color: var(--accent); }
+
+/* Le lien du titre couvre la carte. Les liens de filtre restent cliquables au-dessus. */
+.carte:has(h3)::before { content: none; }
+.carte h3 a::before { content: "↗"; float: right; margin-left: .5rem; color: var(--accent); }
+.carte:focus-within { border-color: var(--accent); }
+.carte h3 a:focus-visible::after { outline: 3px solid #d87b32; outline-offset: 3px; border-radius: 8px; }
+.carte .etiquette { position: relative; }
+.fiche { max-width: 53rem; margin-inline: auto; }
+.fil { margin: 0 0 1rem; font-size: .94rem; font-weight: 600; }
+.fiche-titre { background: #10353e; color: white; border-radius: .75rem; padding: clamp(1.3rem, 4vw, 2.8rem); }
+.fiche-titre h1 { margin: 0 0 .75rem; }
+.fiche-titre .sous-titre, .fiche-titre .date { color: #d3e6e3; }
+.fiche-titre .etiquettes { margin-bottom: 0; }
+.fiche-texte { padding: .65rem clamp(0px, 2.5vw, 1.6rem) 0; max-width: 70ch; font-size: 1.07rem; }
+.fiche-texte p { margin: 1.2rem 0; }
+
+.recherche-blog { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .55rem .8rem; max-width: 42rem; }
+.recherche-blog label, .recherche-blog > a { grid-column: 1 / -1; }
+.recherche-blog button { margin: 0; align-self: stretch; }
+.articles-blog { display: grid; gap: 1rem; max-width: 53rem; }
+.articles-blog .extrait { margin: 0; padding: 1.2rem 1.5rem; border: 1px solid var(--bord); border-radius: .6rem; background: white; }
+.articles-blog .extrait h2 { font-size: 1.45rem; }
+.articles-blog .extrait p:last-child { margin-bottom: 0; }
+.cv-parcours { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.cv-parcours section, .competences > div { background: white; border: 1px solid var(--bord); border-radius: .65rem; padding: 1rem 1.3rem; }
+.cv-parcours h2, .competences h3 { margin-top: .35rem; }
+.competences li { flex-wrap: wrap; }
+.formulaire-contact { background: white; border: 1px solid var(--bord); border-radius: .65rem; max-width: 43rem; padding: clamp(1rem, 4vw, 2rem); }
+.formulaire-contact textarea { resize: vertical; }
+.formulaire [aria-invalid="true"] { border-color: #9a1a1a; }
+@media (max-width: 680px) {
+  .cv-parcours { grid-template-columns: 1fr; }
+  .fiche h1 { font-size: clamp(2rem, 7vw, 2.8rem); }
+}
+@media (max-width: 380px) {
+  .recherche-blog { grid-template-columns: 1fr; }
+  .recherche-blog button { justify-self: start; }
+}
